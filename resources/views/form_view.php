@@ -3,7 +3,7 @@ $values = $validation['data'] ?? [];
 $errors = $validation['errors'] ?? [];
 ?>
 <div class="container py-3">
-    <form method="POST" action="#" id="factura-form">
+    <form method="POST" action="javascript:void(0);" id="factura-form">
 
         <div class="d-flex justify-content-between align-items-center mb-4">
             <div>
@@ -13,7 +13,7 @@ $errors = $validation['errors'] ?? [];
 
             <div class="d-flex gap-2">
                 <button type="submit" class="btn btn-primary rounded-pill px-4">Validar</button>
-                <button type="submit" class="btn btn-outline-dark rounded-pill px-4">Timbrar</button>
+                <button class="btn btn-outline-dark rounded-pill px-4">Timbrar</button>
             </div>
         </div>
 
@@ -330,14 +330,36 @@ $errors = $validation['errors'] ?? [];
                 payloadInput.value = JSON.stringify(payload);
             });
 
-            form.addEventListener('submit', (event) => {
+            form.addEventListener('submit', async (event) => {
                 const payload = buildPayload();
                 payloadInput.value = JSON.stringify(payload);
                 jsonPreview.value = JSON.stringify(payload, null, 2);
-
+                await verify(payload);
                 // Remove this line if you want real submit immediately.
                 event.preventDefault();
             });
+
+            const verify = async (payload) => {
+                console.log( payload);
+                try {
+                    const response = await fetch('/methods/validate.php', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+
+                    const data = await response.json();
+                    console.log('Verification response:', data);
+                } catch (error) {
+                    console.error('Error during verification:', error);
+                }
+            };
+
+            
 
             reindexConceptos();
             const initialPayload = buildPayload();
