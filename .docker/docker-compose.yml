@@ -1,0 +1,53 @@
+services:
+  app:
+    build:
+      args:
+        - user=devone
+        - uid=1000
+        - PHP_TIME_ZONE=${ENV_TIME_ZONE}
+      context: ./containers/php
+      dockerfile: Dockerfile
+    image: enegence-cfdi
+    container_name: enegence-cfdi-app
+    restart: unless-stopped
+    working_dir: /var/www/
+    environment:
+      - HOST_ADDRESS=${HOST_ADDRESS}
+      - HOST_PROTOCOL=${HOST_PROTOCOL}
+      - HOST_HOSTNAME=${HOST_HOSTNAME}
+      - ENV_LANGUAGE=${ENV_LANGUAGE}
+      - ENV_TIME_ZONE=${ENV_TIME_ZONE}
+    volumes:
+      - ../:/var/www
+      - ./containers/php/config/default.ini:/usr/local/etc/php/conf.d/php.ini
+    networks:
+      - enegence-cfdi
+    ports:
+      - 9000:9000
+
+  nginx:
+    image: nginx:alpine
+    container_name: enegence-cfdi-nginx
+    working_dir: /var/www
+    restart: unless-stopped
+    environment:
+      - NGINX_HOST=${HOST_HOSTNAME}
+      - NGINX_PORT_HTTP=80
+      - NGINX_PORT_HTTPS=443
+      - NGINX_ROOT=/var/www/public
+      - PHP_HOST=app
+      - PHP_PORT=9000
+    ports:
+      - 80:80
+      - 443:443
+    volumes:
+      - ../:/var/www
+      - ./containers/nginx/conf:/etc/nginx/conf.d/
+      - ./containers/nginx/log:/var/log/nginx
+    networks:
+      - enegence-cfdi
+    depends_on:
+      - app
+networks:
+  enegence-cfdi:
+    driver: bridge
