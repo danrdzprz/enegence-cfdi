@@ -356,6 +356,7 @@ $errors = $validation['errors'] ?? [];
             });
 
             const verify = async (payload) => {
+                clearErrorMessages();
                 try {
                     const response = await fetch('/methods/validate.php', {
                         method: 'POST',
@@ -378,6 +379,14 @@ $errors = $validation['errors'] ?? [];
                 } catch (error) {
                     console.error('Error during verification:', error);
                 }
+            };
+
+            const clearErrorMessages = () => {
+                const errorAlert = document.getElementById('error-alert');
+                const errorList = document.getElementById('error-list');
+
+                errorList.innerHTML = '';
+                errorAlert.classList.add('d-none');
             };
 
             const setErrorMessages = (errors) => {
