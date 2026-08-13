@@ -12,8 +12,6 @@ final class ValidateInvoiceService
     private ValidateXMLUsingXSDUseCase $validateXMLUsingXSDUseCase;
     
     public function __construct(
-        // private readonly CfdiXmlBuilderUseCase $cfdiXmlBuilderUseCase,
-        // private readonly ValidateXMLUsingXSDUseCase $validateXMLUsingXSDUseCase
     ) {
         $this->cfdiXmlBuilderUseCase = new CfdiXmlBuilderUseCase();
         $this->validateXMLUsingXSDUseCase = new ValidateXMLUsingXSDUseCase();

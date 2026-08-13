@@ -5,24 +5,34 @@ $errors = $validation['errors'] ?? [];
 <div class="container py-3">
     <form method="POST" action="javascript:void(0);" id="factura-form">
 
-        <div class="d-flex justify-content-between align-items-center mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-4 sticky py-3 border-bottom">
             <div>
                 <a href="/json" class="text-decoration-none text-dark fw-semibold"> Versión JSON </a>
                 <h1 class="h2 text-primary fw-bold mb-0">Generación y validación de CFDI 4.0</h1>
             </div>
 
             <div class="d-flex gap-2">
-                <button type="submit" class="btn btn-primary rounded-pill px-4">Validar</button>
+                <button type="submit" class="btn btn-primary rounded-pill px-4" id="validate-button">Validar</button>
                 <button class="btn btn-outline-dark rounded-pill px-4">Timbrar</button>
             </div>
         </div>
 
         <!-- {{-- errors --}} -->
-        <div class="alert alert-danger d-none" id="error-alert">
-            <ul class="mb-0" id="error-list"></ul>
-        </div>
+        
 
         <hr>
+
+        <div class="alert alert-danger d-none" id="error-alert">
+            <ul id="error-list" class="mb-0"> 
+            </ul>
+        </div>
+
+        <div class="alert alert-success d-none" role="alert">
+            <h4 class="alert-heading">Well done!</h4>
+            <p>Aww yeah, you successfully read this important alert message. This example text is going to run a bit longer so that you can see how spacing within an alert works with this kind of content.</p>
+            <hr>
+            <p class="mb-0">Whenever you need to, be sure to use margin utilities to keep things nice and tidy.</p>
+        </div>
 
         <div class="mb-4">
             <h2 class="h5 text-primary fw-bold border-bottom pb-2">Comprobante</h2>
@@ -332,15 +342,20 @@ $errors = $validation['errors'] ?? [];
 
             form.addEventListener('submit', async (event) => {
                 const payload = buildPayload();
+                
                 payloadInput.value = JSON.stringify(payload);
                 jsonPreview.value = JSON.stringify(payload, null, 2);
+                //disabled button 
+                document.getElementById('validate-button').disabled = true;
+                
                 await verify(payload);
+
+                document.getElementById('validate-button').disabled = false;
                 // Remove this line if you want real submit immediately.
                 event.preventDefault();
             });
 
             const verify = async (payload) => {
-                console.log( payload);
                 try {
                     const response = await fetch('/methods/validate.php', {
                         method: 'POST',
@@ -348,17 +363,39 @@ $errors = $validation['errors'] ?? [];
                         body: JSON.stringify(payload)
                     });
 
-                    if (!response.ok) {
-                        throw new Error(`HTTP error! status: ${response.status}`);
+                    const result = await response.json();
+                    if(response.ok) {
+                        console.log('Verification result:', result);
+                        // Handle the result as needed
+                    } else {
+                        if(result.errors && result.errors.length > 0) {
+                            setErrorMessages(result.errors);
+                        } else {
+                            setErrorMessages(['Unknown error occurred during verification.']);
+                        }
                     }
-
-                    const data = await response.json();
-                    console.log('Verification response:', data);
+                    
                 } catch (error) {
                     console.error('Error during verification:', error);
                 }
             };
 
+            const setErrorMessages = (errors) => {
+                const errorAlert = document.getElementById('error-alert');
+                const errorList = document.getElementById('error-list');
+
+                if (errors.length > 0) {
+                    errorList.innerHTML = '';
+                    errors.forEach((error) => {
+                        const li = document.createElement('li');
+                        li.textContent = error;
+                        errorList.appendChild(li);
+                    });
+                    errorAlert.classList.remove('d-none');
+                } else {
+                    errorAlert.classList.add('d-none');
+                }
+            };
             
 
             reindexConceptos();

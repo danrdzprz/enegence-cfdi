@@ -10,6 +10,14 @@ $baseUrl = '/';
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo htmlspecialchars($pageTitle ?? 'CFDI'); ?></title>
     <link rel="stylesheet" href="/css/bootstrap.min.css">
+    <style>
+        .sticky { 
+            position: sticky;
+            top: 0px;
+            background-color: var(--bs-body-bg);
+            z-index: 1;
+        }
+    </style>
 </head>
 <body>
 
