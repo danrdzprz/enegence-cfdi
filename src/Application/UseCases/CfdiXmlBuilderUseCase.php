@@ -2,12 +2,12 @@
 
 namespace Src\Application\UseCases;
 
-use Src\DTOs\FacturaDTO;
-use Src\DTOs\ConceptoDTO;
+use Src\Application\DTOs\FacturaDTO;
+use Src\Application\DTOs\ConceptoDTO;
 use DOMDocument;
 use DOMElement;
 
-class CfdiXmlBuilder
+class CfdiXmlBuilderUseCase
 {
     private DOMDocument $xml;
     private DOMElement $comprobanteNode;

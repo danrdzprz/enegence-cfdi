@@ -1,8 +1,9 @@
 <?php
 
-declare(strict_types=1);
-
 require __DIR__ . '../../../vendor/autoload.php';
+
+use Src\Application\Services\ValidateInvoiceService;
+use App\Helpers\LoadEnv;
 
 header('Content-Type: application/json');
 
@@ -11,9 +12,23 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
-$input = json_decode(file_get_contents('php://input'), true);
-
 if (json_last_error() !== JSON_ERROR_NONE) {
     echo json_encode(['success' => false, 'message' => 'JSON inválido']);
     exit;
+}
+
+
+$input = json_decode(file_get_contents('php://input'), true);
+$result = validateInvoice($input);
+
+echo json_encode(['success' => true, 'data' => $result]);
+
+
+function validateInvoice(array $payload): array
+{
+    $env = new LoadEnv();
+    $xsdPath = __DIR__ . '/../../app/Helpers/xsd/cfdv40.xsd'; // Ruta local al archivo XSD
+
+    $validateInvoiceService = new ValidateInvoiceService();
+    return $validateInvoiceService->execute((object) $payload, $xsdPath);
 }
