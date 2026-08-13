@@ -1,0 +1,347 @@
+<?php
+$values = $validation['data'] ?? [];
+$errors = $validation['errors'] ?? [];
+?>
+<div class="container py-3">
+    <form method="POST" action="#" id="factura-form">
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <a href="/json" class="text-decoration-none text-dark fw-semibold"> Versión JSON </a>
+                <h1 class="h2 text-primary fw-bold mb-0">Generación y validación de CFDI 4.0</h1>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary rounded-pill px-4">Validar</button>
+                <button type="submit" class="btn btn-outline-dark rounded-pill px-4">Timbrar</button>
+            </div>
+        </div>
+
+        <!-- {{-- errors --}} -->
+        <div class="alert alert-danger d-none" id="error-alert">
+            <ul class="mb-0" id="error-list"></ul>
+        </div>
+
+        <hr>
+
+        <div class="mb-4">
+            <h2 class="h5 text-primary fw-bold border-bottom pb-2">Comprobante</h2>
+
+            <div class="row g-3">
+                <div class="col-md-2">
+                    <label for="comprobante[version]" class="form-label fw-semibold">Versión</label>
+                    <input type="text" name="comprobante[version]" class="form-control rounded-pill" placeholder="Versión" value="4.0" />
+                </div>
+                <div class="col-md-2">
+                    <label for="comprobante[tipoDeComprobante]" class="form-label fw-semibold">Tipo de comprobante</label>
+                    <select name="comprobante[tipoDeComprobante]" class="form-select rounded-pill">
+                        <option value="I" selected>I</option>
+                        <option value="E">E</option>
+                        <option value="T">T</option>
+                        <option value="N">N</option>
+                        <option value="P">P</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label for="comprobante[exportacion]" class="form-label fw-semibold">Exportación</label>
+                    <select name="comprobante[exportacion]" class="form-select rounded-pill">
+                        <option value="01" selected>01</option>
+                        <option value="02">02</option>
+                        <option value="03">03</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label for="comprobante[formaPago]" class="form-label fw-semibold">Forma de pago</label>
+                    <select name="comprobante[formaPago]" class="form-select rounded-pill">
+                        <option value="99" selected>99</option>
+                        <option value="01">01</option>
+                        <option value="03">03</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label for="comprobante[metodoPago]" class="form-label fw-semibold">Método de pago</label>
+                    <select name="comprobante[metodoPago]" class="form-select rounded-pill">
+                        <option value="PPD" selected>PPD</option>
+                        <option value="PUE">PUE</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label for="comprobante[tipoCambio]" class="form-label fw-semibold">Tipo de cambio</label>
+                    <input type="text" name="comprobante[tipoCambio]" class="form-control rounded-pill" placeholder="Tipo cambio" value="1" />
+                </div>
+
+                <div class="col-md-2">
+                    <label for="comprobante[moneda]" class="form-label fw-semibold">Moneda</label>
+                    <input type="text" name="comprobante[moneda]" class="form-control rounded-pill" placeholder="Moneda" value="MXN" />
+                </div>
+                <div class="col-md-3">
+                    <label for="comprobante[lugarExpedicion]" class="form-label fw-semibold">Lugar de expedición</label>
+                    <input type="text" name="comprobante[lugarExpedicion]" class="form-control rounded-pill" placeholder="Lugar expedición" value="05120" />
+                </div>
+                <div class="col-md-3">
+                    <label for="comprobante[serie]" class="form-label fw-semibold">Serie</label>
+                    <input type="text" name="comprobante[serie]" class="form-control rounded-pill" placeholder="Serie" value="KUAF" />
+                </div>
+                <div class="col-md-4">
+                    <label for="comprobante[folio]" class="form-label fw-semibold">Folio</label>
+                    <input type="text" name="comprobante[folio]" class="form-control rounded-pill" placeholder="Folio" value="7189" />
+                </div>
+            </div>
+        </div>
+
+        <div class="mb-4">
+            <h2 class="h5 text-primary fw-bold border-bottom pb-2">Emisor</h2>
+
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label for="emisor[rfc]" class="form-label fw-semibold">RFC</label>
+                    <input type="text" name="emisor[rfc]" class="form-control rounded-pill" placeholder="Rfc" value="EKU9003173C9" />
+                </div>
+                <div class="col-md-4">
+                    <label for="emisor[nombre]" class="form-label fw-semibold">Nombre</label>
+                    <input type="text" name="emisor[nombre]" class="form-control rounded-pill" placeholder="Nombre" value="ESCUELA KEMPER URGATE" />
+                </div>
+                <div class="col-md-4">
+                    <label for="emisor[regimenFiscal]" class="form-label fw-semibold">Régimen fiscal</label>
+                    <input type="text" name="emisor[regimenFiscal]" class="form-control rounded-pill" placeholder="Régimen fiscal" value="601" />
+                </div>
+            </div>
+        </div>
+
+        <div class="mb-4">
+            <h2 class="h5 text-primary fw-bold border-bottom pb-2">Receptor</h2>
+
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label for="receptor[rfc]" class="form-label fw-semibold">RFC</label>
+                    <input type="text" name="receptor[rfc]" class="form-control rounded-pill" placeholder="Rfc" value="CNC140828PQ4" />
+                </div>
+                <div class="col-md-5">
+                    <label for="receptor[nombre]" class="form-label fw-semibold">Nombre</label>
+                    <input type="text" name="receptor[nombre]" class="form-control rounded-pill" placeholder="Nombre" value="CENTRO NACIONAL DE CONTROL DE ENERGIA" />
+                </div>
+                <div class="col-md-2">
+                    <label for="receptor[regimenFiscalReceptor]" class="form-label fw-semibold">Régimen fiscal</label>
+                    <input type="text" name="receptor[regimenFiscalReceptor]" class="form-control rounded-pill" placeholder="Régimen fiscal" value="603" />
+                </div>
+                <div class="col-md-2">
+                    <label for="receptor[domicilioFiscalReceptor]" class="form-label fw-semibold">Código postal</label>
+                    <input type="text" name="receptor[domicilioFiscalReceptor]" class="form-control rounded-pill" placeholder="Código postal" value="01010" />
+                </div>
+
+                <div class="col-md-3">
+                    <label for="receptor[usoCFDI]" class="form-label fw-semibold">Uso CFDI</label>
+                    <input type="text" name="receptor[usoCFDI]" class="form-control rounded-pill" placeholder="Uso CFDI" value="G01" />
+                </div>
+            </div>
+        </div>
+
+        <div class="mb-4">
+            <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3">
+                <h2 class="h5 text-primary fw-bold mb-0">Conceptos</h2>
+                <button type="button" class="btn btn-sm btn-outline-primary rounded-pill" id="add-concepto">
+                    + Agregar concepto
+                </button>
+            </div>
+
+            <div id="conceptos-container" class="d-flex flex-column gap-3">
+                <div class="card concepto-item">
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-2">
+                                <label for="conceptos[0][cantidad]" class="form-label fw-semibold">Cantidad</label>
+                                <input type="number" step="0.000001" data-field="cantidad" class="form-control rounded-pill" placeholder="Cantidad" value="1">
+                            </div>
+                            <div class="col-md-2">
+                                <label for="conceptos[0][claveUnidad]" class="form-label fw-semibold">Clave unidad</label>
+                                <input type="text" data-field="claveUnidad" class="form-control rounded-pill" placeholder="Clave unidad" value="ZZ">
+                            </div>
+                            <div class="col-md-3">
+                                <label for="conceptos[0][unidad]" class="form-label fw-semibold">Unidad</label>
+                                <input type="text" data-field="unidad" class="form-control rounded-pill" placeholder="Unidad" value="Mutuamente definido">
+                            </div>
+                            <div class="col-md-2">
+                                <label for="conceptos[0][valorUnitario]" class="form-label fw-semibold">Valor unitario</label>
+                                <input type="number" step="0.000001" data-field="valorUnitario" class="form-control rounded-pill" placeholder="Valor unitario" value="5567.40">
+                            </div>
+                            <div class="col-md-3">
+                                <label for="conceptos[0][claveProdServ]" class="form-label fw-semibold">Clave prod/serv</label>
+                                <input type="text" data-field="claveProdServ" class="form-control rounded-pill" placeholder="Clave prod/serv" value="83101800">
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="conceptos[0][descripcion]" class="form-label fw-semibold">Descripción</label>
+                                <input type="text" data-field="descripcion" class="form-control rounded-pill" placeholder="Descripción"
+                                        value="20250206C010K18-A19110:Transacciones bilaterales financieras en el MDA al receptor">
+                            </div>
+                            <div class="col-md-2">
+                                <label for="conceptos[0][objetoImp]" class="form-label fw-semibold">Objeto Imp</label>
+                                <select data-field="objetoImp" class="form-select rounded-pill">
+                                    <option value="01">01</option>
+                                    <option value="02" selected>02</option>
+                                    <option value="03">03</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <label for="conceptos[0][iva]" class="form-label fw-semibold">IVA</label>
+                                <input type="number" step="0.000001" data-field="iva" class="form-control rounded-pill" placeholder="IVA" value="0.160000">
+                            </div>
+                            <div class="col-md-2">
+                                <label for="conceptos[0][eliminar]" class="form-label fw-semibold">&nbsp;</label>
+                                <button type="button" class="btn btn-outline-danger rounded-pill w-100 remove-concepto">Eliminar</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <template id="concepto-template">
+                <div class="card concepto-item">
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-2">
+                                <input type="number" step="0.000001" data-field="cantidad" class="form-control rounded-pill" placeholder="Cantidad" value="1">
+                            </div>
+                            <div class="col-md-2">
+                                <input type="text" data-field="claveUnidad" class="form-control rounded-pill" placeholder="Clave unidad" value="ZZ">
+                            </div>
+                            <div class="col-md-3">
+                                <input type="text" data-field="unidad" class="form-control rounded-pill" placeholder="Unidad" value="Mutuamente definido">
+                            </div>
+                            <div class="col-md-2">
+                                <input type="number" step="0.000001" data-field="valorUnitario" class="form-control rounded-pill" placeholder="Valor unitario" value="5567.40">
+                            </div>
+                            <div class="col-md-3">
+                                <input type="text" data-field="claveProdServ" class="form-control rounded-pill" placeholder="Clave prod/serv" value="83101800">
+                            </div>
+
+                            <div class="col-md-6">
+                                <input type="text" data-field="descripcion" class="form-control rounded-pill" placeholder="Descripción"
+                                        value="20250206C010K18-A19110:Transacciones bilaterales financieras en el MDA al receptor">
+                            </div>
+                            <div class="col-md-2">
+                                <select data-field="objetoImp" class="form-select rounded-pill">
+                                    <option value="01">01</option>
+                                    <option value="02" selected>02</option>
+                                    <option value="03">03</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <input type="number" step="0.000001" data-field="iva" class="form-control rounded-pill" placeholder="IVA" value="0.160000">
+                            </div>
+                            <div class="col-md-2">
+                                <button type="button" class="btn btn-outline-danger rounded-pill w-100 remove-concepto">Eliminar</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </template>
+        </div>
+
+        <input type="hidden" name="payload_json" id="payload-json" />
+
+        <div class="mb-4">
+            <label for="json-preview" class="form-label fw-semibold">Resultado JSON</label>
+            <textarea id="json-preview" class="form-control" rows="10" readonly></textarea>
+        </div>
+    </form>
+</div>
+<script>
+        (() => {
+            const form = document.getElementById('factura-form');
+            const container = document.getElementById('conceptos-container');
+            const template = document.getElementById('concepto-template');
+            const addButton = document.getElementById('add-concepto');
+            const payloadInput = document.getElementById('payload-json');
+            const jsonPreview = document.getElementById('json-preview');
+
+            const reindexConceptos = () => {
+                const items = container.querySelectorAll('.concepto-item');
+
+                items.forEach((item, index) => {
+                    item.querySelectorAll('[data-field]').forEach((field) => {
+                        const key = field.getAttribute('data-field');
+                        field.name = `conceptos[${index}][${key}]`;
+                    });
+                });
+            };
+
+            const buildPayload = () => {
+                const getGroup = (groupName) => {
+                    const group = {};
+
+                    form.querySelectorAll(`[name^="${groupName}["]`).forEach((input) => {
+                        const match = input.name.match(/\[(.+?)\]/);
+                        if (!match) {
+                            return;
+                        }
+
+                        group[match[1]] = input.value;
+                    });
+
+                    return group;
+                };
+
+                const conceptos = Array.from(container.querySelectorAll('.concepto-item')).map((item) => {
+                    const concepto = {};
+
+                    item.querySelectorAll('[data-field]').forEach((field) => {
+                        concepto[field.getAttribute('data-field')] = field.value;
+                    });
+
+                    return concepto;
+                });
+
+                return {
+                    comprobante: getGroup('comprobante'),
+                    emisor: getGroup('emisor'),
+                    receptor: getGroup('receptor'),
+                    conceptos,
+                };
+            };
+
+            addButton.addEventListener('click', () => {
+                const fragment = template.content.cloneNode(true);
+                container.appendChild(fragment);
+                reindexConceptos();
+            });
+
+            container.addEventListener('click', (event) => {
+                if (!event.target.classList.contains('remove-concepto')) {
+                    return;
+                }
+
+                const items = container.querySelectorAll('.concepto-item');
+
+                if (items.length === 1) {
+                    return;
+                }
+
+                event.target.closest('.concepto-item')?.remove();
+                reindexConceptos();
+                const payload = buildPayload();
+                jsonPreview.value = JSON.stringify(payload, null, 2);
+                payloadInput.value = JSON.stringify(payload);
+            });
+
+            form.addEventListener('input', () => {
+                const payload = buildPayload();
+                jsonPreview.value = JSON.stringify(payload, null, 2);
+                payloadInput.value = JSON.stringify(payload);
+            });
+
+            form.addEventListener('submit', (event) => {
+                const payload = buildPayload();
+                payloadInput.value = JSON.stringify(payload);
+                jsonPreview.value = JSON.stringify(payload, null, 2);
+
+                // Remove this line if you want real submit immediately.
+                event.preventDefault();
+            });
+
+            reindexConceptos();
+            const initialPayload = buildPayload();
+            payloadInput.value = JSON.stringify(initialPayload);
+            jsonPreview.value = JSON.stringify(initialPayload, null, 2);
+        })();
+</script>
