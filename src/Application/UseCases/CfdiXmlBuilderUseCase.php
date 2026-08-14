@@ -2,8 +2,8 @@
 
 namespace Src\Application\UseCases;
 
-use Src\Application\DTOs\FacturaDTO;
-use Src\Application\DTOs\ConceptoDTO;
+use Src\Application\DTOs\Factura\FacturaDto;
+use Src\Application\DTOs\Factura\ConceptoDto;
 use DOMDocument;
 use DOMElement;
 use Src\Application\UseCases\Cfdi\CfdiFaker;
@@ -23,7 +23,7 @@ class CfdiXmlBuilderUseCase
         $this->cfdiFaker = new CfdiFaker();
     }
 
-    public function build(FacturaDTO $factura): string
+    public function build(FacturaDto $factura): array
     {
         // 1. Cálculos de importes e IVA
         $subTotal = 0.0;
@@ -130,7 +130,14 @@ class CfdiXmlBuilderUseCase
             $this->comprobanteNode->appendChild($impuestosGlobalNode);
         }
 
-        return $this->xml->saveXML();
+        return [
+            'xml' => $this->xml->saveXML(),
+            'summary' => [
+                'subTotal' => $subTotal,
+                'totalIva' => $totalIva,
+                'total'    => $total,
+            ],
+        ];
     }
 
     private function buildConceptoNode(ConceptoDTO $concepto): DOMElement
