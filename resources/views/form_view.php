@@ -367,7 +367,8 @@ $errors = $validation['errors'] ?? [];
                     const result = await response.json();
                     if(response.ok) {
                         console.log('Verification result:', result);
-                        // Handle the result as needed
+                        // download the xml file
+                        downloadXML(result.xml);
                     } else {
                         if(result.errors && Object.keys(result.errors).length > 0) {
                             setErrorMessages(result.errors);
@@ -407,6 +408,18 @@ $errors = $validation['errors'] ?? [];
                 } else {
                     errorAlert.classList.add('d-none');
                 }
+            };
+
+            const downloadXML = (xmlContent) => {
+                const blob = new Blob([xmlContent], { type: 'application/xml' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'invoice.xml';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
             };
             
 

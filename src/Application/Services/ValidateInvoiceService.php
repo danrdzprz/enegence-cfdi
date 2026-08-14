@@ -26,11 +26,6 @@ final class ValidateInvoiceService
 
         $validationResult = $this->validateXMLUsingXSDUseCase->valid($xmlDocument, $xsdPath);
 
-        return [
-            'valid' => $validationResult['valid'],
-            'errors' => $validationResult['errors'],
-            'message' => $validationResult['message'],
-            'xml' => $xmlDocument->saveXML(),
-        ];
+        return $validationResult;
     }
 }

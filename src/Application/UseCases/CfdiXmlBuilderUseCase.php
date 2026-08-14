@@ -23,7 +23,7 @@ class CfdiXmlBuilderUseCase
         $this->cfdiFaker = new CfdiFaker();
     }
 
-    public function build(FacturaDTO $factura): DOMDocument
+    public function build(FacturaDTO $factura): string
     {
         // 1. Cálculos de importes e IVA
         $subTotal = 0.0;
@@ -130,7 +130,7 @@ class CfdiXmlBuilderUseCase
             $this->comprobanteNode->appendChild($impuestosGlobalNode);
         }
 
-        return $this->xml;
+        return $this->xml->saveXML();
     }
 
     private function buildConceptoNode(ConceptoDTO $concepto): DOMElement

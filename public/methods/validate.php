@@ -33,7 +33,7 @@ echo json_encode($result);
 function validateInvoice(array $payload): array
 {
     $env = new LoadEnv();
-    $xsdPath = __DIR__ . '/../../App/XSDs/cfdv40.xsd.xml'; // Ruta local al archivo XSD
+    $xsdPath = __DIR__ . '/../../App/XSDs/cfdv40.xsd'; // Ruta local al archivo XSD
 
     $validateInvoiceService = new ValidateInvoiceService();
     return $validateInvoiceService->execute((object) $payload, $xsdPath);

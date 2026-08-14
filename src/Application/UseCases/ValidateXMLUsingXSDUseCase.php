@@ -7,6 +7,7 @@ namespace Src\Application\UseCases;
 use DOMDocument;
 use Exception;
 use App\Helpers\CfdiXmlErrorTranslator;
+use DOMElement;
 
 final class ValidateXMLUsingXSDUseCase
 {
@@ -17,22 +18,37 @@ final class ValidateXMLUsingXSDUseCase
         $this->errorTranslator = new CfdiXmlErrorTranslator();
     }
 
-    public function valid(DOMDocument $xmlDocument, string $xsdPath): array
+    public function valid(string $xmlDocument, string $xsdPath): array
     {
-        libxml_use_internal_errors(true);
-        $valid = $xmlDocument->schemaValidate($xsdPath);
+        $dom = new DOMDocument();
 
+        $dom->loadXML($xmlDocument);
+        
+        libxml_use_internal_errors(true);
+
+        $valid = $dom->schemaValidate($xsdPath);
+
+
+        $result = [];
         if (!$valid) {
             $errors = $this->getLibXmlErrors();
+            
+            $result = [
+                'valid' => false,
+                'errors' => $errors,
+                'message' => 'El XML no es válido según el XSD proporcionado.',
+            ];
+        }else {
+            $result = [
+                'valid' => true,
+                'xml' => $xmlDocument,
+                'message' => 'El XML es válido según el XSD proporcionado.',
+            ];
         }
 
         libxml_clear_errors();
 
-        return [
-            'valid' => $valid,
-            'errors' => $errors ?? [],
-            'message' => $valid ? 'El XML es válido según el XSD proporcionado.' : 'El XML no es válido según el XSD proporcionado.',
-        ];
+        return $result;
     }
 
     private function getLibXmlErrors(): array
