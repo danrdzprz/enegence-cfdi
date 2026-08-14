@@ -23,16 +23,50 @@ $errors = $validation['errors'] ?? [];
 
         <hr>
 
+        
+
         <div class="alert alert-danger d-none" id="error-alert">
+            <h4 class="alert-heading">CFDI No Válido</h4>
+
             <ul id="error-list" class="mb-0"> 
             </ul>
         </div>
 
-        <div class="alert alert-success d-none" role="alert">
-            <h4 class="alert-heading">Well done!</h4>
-            <p>Aww yeah, you successfully read this important alert message. This example text is going to run a bit longer so that you can see how spacing within an alert works with this kind of content.</p>
-            <hr>
-            <p class="mb-0">Whenever you need to, be sure to use margin utilities to keep things nice and tidy.</p>
+        <div class="alert alert-success d-none" role="alert" id="success-alert">
+            <h4 class="alert-heading">CFDI Valido</h4>
+            
+            <div class="row">
+                <div class="col">
+                    <div class="d-flex flex-row">
+                        <p class="me-2"><strong>Resumen</strong></p>
+                    </div>
+                    <div class="d-flex flex-row">
+                        <ul class="mb-0" id="success-summary">
+                            <!-- <li><strong>Subtotal</strong> 5567.40 </li>
+                            <li><strong>Total Impuestos Trasladados</strong> 890.78 </li>
+                            <li><strong>Total Impuestos Retenidos</strong> 0.00 </li>
+                            <li><strong>Total</strong> 6458.18 </li> -->
+                        </ul>
+                    </div>
+
+                    
+                </div>
+                <div class="col">
+                    <div class="d-flex flex-row">
+                        <p class="me-2"><strong>Conceptos</strong></p>
+                    </div>
+                    <div class="d-flex flex-row" id="success-conceptos">
+                        <!-- <ul id="success-list" class="mb-0">
+                            <li><strong>Descripción</strong> 20250206C010K18-A19110:Transacciones bilaterales financieras en el MDA al receptor </li>
+                            <li><strong>Importe</strong> 5567.40 </li>
+                            <li><strong>Base Impuestos</strong> 5567.40 </li>
+                        </ul> -->
+                    <hr>
+                    </div>
+
+                    
+                </div>
+            </div>
         </div>
 
         <div class="mb-4">
@@ -358,6 +392,7 @@ $errors = $validation['errors'] ?? [];
 
             const verify = async (payload) => {
                 clearErrorMessages();
+                clearSuccessMessages();
                 try {
                     const response = await fetch('/methods/validate.php', {
                         method: 'POST',
@@ -367,9 +402,11 @@ $errors = $validation['errors'] ?? [];
 
                     const result = await response.json();
                     if(response.ok) {
-                        console.log('Verification result:', result);
                         // download the xml file
                         downloadXML(result.xml);
+                        if(Object.keys(result).length > 0 && result.summary ) {
+                            setSuccessMessages(result.summary);
+                        }
                     } else {
                         if(result.errors && Object.keys(result.errors).length > 0) {
                             setErrorMessages(result.errors);
@@ -408,6 +445,55 @@ $errors = $validation['errors'] ?? [];
                     errorAlert.classList.remove('d-none');
                 } else {
                     errorAlert.classList.add('d-none');
+                }
+            };
+
+            const clearSuccessMessages = () => {
+                const successAlert = document.getElementById('success-alert');
+                const successConceptos = document.getElementById('success-conceptos');
+                const successSummary = document.getElementById('success-summary');
+                successConceptos.innerHTML = '';
+                successSummary.innerHTML = '';
+                successAlert.classList.add('d-none');
+            };
+
+            const setSuccessMessages = (messages) => {
+                const successAlert = document.getElementById('success-alert');
+                const successConceptos = document.getElementById('success-conceptos');
+                const successSummary = document.getElementById('success-summary');
+                
+                if(messages.conceptos && messages.conceptos.length > 0) {
+                    messages.conceptos.forEach((concepto) => {
+                        const ul = document.createElement('ul');
+                        ul.classList.add('mb-0');
+                        ul.innerHTML = `
+                            <li><strong>Descripción</strong> ${concepto.descripcion} </li>
+                            <li><strong>Importe</strong> ${concepto.importe} </li>
+                            <li><strong>Base Impuestos</strong> ${concepto.baseImpuestos} </li>
+                            <li><strong>IVA</strong> ${concepto.iva} </li>
+                            <li><strong>IEPS</strong> ${concepto.ieps} </li>
+                            <li><strong>IVA Retenido</strong> ${concepto.ivaRetenido} </li>
+                            <li><strong>ISR Retenido</strong> ${concepto.isrRetenido} </li>
+                        `;
+                        successConceptos.appendChild(ul);
+                        ul.insertAdjacentHTML('afterend', '<hr>'); // Add a horizontal line after each concepto
+                        
+                    });
+                }
+                
+                for (const key in messages) {
+                    if (messages.hasOwnProperty(key) && key !== 'conceptos') {
+                        const li = document.createElement('li');
+                        li.innerHTML = `<strong>${key}</strong>: ${messages[key]}`;
+                        successSummary.appendChild(li);
+                    }
+                }
+
+
+                if ((messages.conceptos && messages.conceptos.length > 0) || messages.subtotal) {
+                    successAlert.classList.remove('d-none');
+                } else {
+                    successAlert.classList.add('d-none');
                 }
             };
 

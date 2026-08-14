@@ -87,7 +87,10 @@ readonly class ConceptoDTO
         public string $claveProdServ,
         public string $descripcion,
         public string $objetoImp,
-        public float $iva,
+        public ?float $iva,
+        public ?float $ivaRetenido,
+        public ?float $isrRetenido,
+        public ?float $ieps,
     ) {
     }
 
@@ -101,7 +104,10 @@ readonly class ConceptoDTO
             claveProdServ: $data['claveProdServ'],
             descripcion: $data['descripcion'],
             objetoImp: $data['objetoImp'],
-            iva: (float) $data['iva'],
+            iva: isset($data['iva']) ? (float) $data['iva'] : null,
+            ivaRetenido: isset($data['ivaRetenido']) ? (float) $data['ivaRetenido'] : null,
+            isrRetenido: isset($data['isrRetenido']) ? (float) $data['isrRetenido'] : null,
+            ieps: isset($data['ieps']) ? (float) $data['ieps'] : null,
         );
     }
 }

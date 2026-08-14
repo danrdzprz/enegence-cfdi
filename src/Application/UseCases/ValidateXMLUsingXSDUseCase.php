@@ -36,13 +36,13 @@ final class ValidateXMLUsingXSDUseCase
             $result = [
                 'valid' => false,
                 'errors' => $errors,
-                'message' => 'El XML no es válido según el XSD proporcionado.',
+                'message' => 'El XML no es válido y no cumple con las especificaciones del SAT.',
             ];
         } else {
             $result = [
                 'valid' => true,
                 'xml' => $xmlDocument,
-                'message' => 'El XML es válido según el XSD proporcionado.',
+                'message' => 'El XML es válido y cumple con las especificaciones del SAT.',
             ];
         }
 

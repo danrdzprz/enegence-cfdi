@@ -19,11 +19,12 @@ final class ValidateInvoiceService
 
     public function execute(object $data, string $xsdPath): array
     {
-
         $facturaDTO = FacturaDTO::fromJson(json_encode($data));
-        $xmlDocument = $this->cfdiXmlBuilderUseCase->build($facturaDTO);
+        $cfdiBuildResult = $this->cfdiXmlBuilderUseCase->build($facturaDTO);
 
-        $validationResult = $this->validateXMLUsingXSDUseCase->valid($xmlDocument, $xsdPath);
+        $validationResult = $this->validateXMLUsingXSDUseCase->valid($cfdiBuildResult['xml'], $xsdPath);
+
+        $validationResult['summary'] = $cfdiBuildResult['summary'];
 
         return $validationResult;
     }
