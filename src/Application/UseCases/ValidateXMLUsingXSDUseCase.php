@@ -6,11 +6,15 @@ namespace Src\Application\UseCases;
 
 use DOMDocument;
 use Exception;
+use App\Helpers\CfdiXmlErrorTranslator;
 
 final class ValidateXMLUsingXSDUseCase
 {
+    private CfdiXmlErrorTranslator $errorTranslator;
+
     public function __construct(
     ) {
+        $this->errorTranslator = new CfdiXmlErrorTranslator();
     }
 
     public function valid(DOMDocument $xmlDocument, string $xsdPath): array
@@ -34,17 +38,8 @@ final class ValidateXMLUsingXSDUseCase
     private function getLibXmlErrors(): array
     {
         $errors = libxml_get_errors();
-        $formattedErrors = [];
-
-        foreach ($errors as $error) {
-            $formattedErrors[] = sprintf(
-                "Error %d en línea %d, columna %d: %s",
-                $error->code,
-                $error->line,
-                $error->column,
-                trim($error->message)
-            );
-        }
+        
+        $formattedErrors = $this->errorTranslator->translate($errors);
 
         return $formattedErrors;
     }

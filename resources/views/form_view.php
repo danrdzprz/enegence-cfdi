@@ -397,7 +397,7 @@ $errors = $validation['errors'] ?? [];
                     errorList.innerHTML = '';
                     errors.forEach((error) => {
                         const li = document.createElement('li');
-                        li.textContent = error;
+                        li.textContent = `Línea ${error.line}, Columna ${error.column}: ${error.message}`;
                         errorList.appendChild(li);
                     });
                     errorAlert.classList.remove('d-none');

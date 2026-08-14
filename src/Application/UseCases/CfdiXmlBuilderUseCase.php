@@ -50,6 +50,12 @@ class CfdiXmlBuilderUseCase
             'http://www.sat.gob.mx/cfd/4 http://www.sat.gob.mx/sitio_internet/cfd/4/cfdv40.xsd'
         );
 
+        // NoCertificado → número de serie de tu CSD.
+        // $noCertificado = $factura->comprobante->noCertificado;
+        // Certificado → certificado público .cer, convertido a Base64.
+        // $certificado = base64_encode(file_get_contents($factura->comprobante->certificadoPath));
+        // Sello → firma de la cadena original utilizando tu .key y contraseña.
+        // $sello = $factura->comprobante->sello;
         // Atributos de Comprobante
         $this->setAttributes($this->comprobanteNode, [
             'Version'           => $factura->comprobante->version,
@@ -65,6 +71,9 @@ class CfdiXmlBuilderUseCase
             'MetodoPago'        => $factura->comprobante->metodoPago,
             'LugarExpedicion'   => $factura->comprobante->lugarExpedicion,
             'Exportacion'       => $factura->comprobante->exportacion,
+            // 'Sello'             => $factura->comprobante->sello,
+            // 'NoCertificado'     => $factura->comprobante->noCertificado,
+            // 'Certificado'       => $factura->comprobante->certificado,
         ]);
 
         // 3. Nodo Emisor
