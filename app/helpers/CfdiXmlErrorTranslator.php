@@ -65,6 +65,21 @@ class CfdiXmlErrorTranslator
             )]];
         }
 
+        if (
+            preg_match(
+                "/Element '([^']+)':\s*The attribute '([^']+)' is required but missing/i",
+                $error,
+                $matches
+            )
+        ) {
+            $field = $this->buildFieldName($matches[1], $matches[2]);
+
+            return [$field => [sprintf(
+                "Falta el atributo obligatorio '%s'.",
+                $matches[2]
+            )]];
+        }
+
         // Atributo no permitido
         if (
             preg_match(
@@ -146,6 +161,72 @@ class CfdiXmlErrorTranslator
             )]];
         }
 
+        // Valor menor al mínimo permitido
+        if (
+            preg_match(
+                "/Element '([^']+)',\s*attribute '([^']+)': \[facet 'minInclusive'\]\s*The value '([^']+)' is less than the minimum value allowed \('([^']+)'\)/i",
+                $error,
+                $matches
+            )
+        ) {
+            $field = $this->buildFieldName($matches[1], $matches[2]);
+
+            return [$field => [sprintf(
+                "El valor '%s' es menor que el mínimo permitido ('%s').",
+                $matches[3],
+                $matches[4]
+            )]];
+        }
+
+        if (
+            preg_match(
+                "/The value '([^']+)' is less than the minimum value allowed \('([^']+)'\)/i",
+                $error,
+                $matches
+            )
+        ) {
+            $field = $field ?? 'xml';
+
+            return [$field => [sprintf(
+                "El valor '%s' es menor que el mínimo permitido ('%s').",
+                $matches[1],
+                $matches[2]
+            )]];
+        }
+
+        // Valor fijo requerido
+        if (
+            preg_match(
+                "/Element '([^']+)',\s*attribute '([^']+)':\s*The value '([^']+)' does not match the fixed value constraint '([^']+)'/i",
+                $error,
+                $matches
+            )
+        ) {
+            $field = $this->buildFieldName($matches[1], $matches[2]);
+
+            return [$field => [sprintf(
+                "El valor '%s' no coincide con el valor fijo requerido '%s'.",
+                $matches[3],
+                $matches[4]
+            )]];
+        }
+
+        if (
+            preg_match(
+                "/The value '([^']+)' does not match the fixed value constraint '([^']+)'/i",
+                $error,
+                $matches
+            )
+        ) {
+            $field = $field ?? 'xml';
+
+            return [$field => [sprintf(
+                "El valor '%s' no coincide con el valor fijo requerido '%s'.",
+                $matches[1],
+                $matches[2]
+            )]];
+        }
+
         // Longitud exacta
         if (
             preg_match(
@@ -164,6 +245,23 @@ class CfdiXmlErrorTranslator
         }
 
         // Longitud mínima
+        if (
+            preg_match(
+                "/Element '([^']+)',\s*attribute '([^']+)': \[facet 'minLength'\]\s*The value '([^']+)' has a length of '(\d+)'; this underruns the allowed minimum length of '(\d+)'/i",
+                $error,
+                $matches
+            )
+        ) {
+            $field = $this->buildFieldName($matches[1], $matches[2]);
+
+            return [$field => [sprintf(
+                "El valor '%s' es demasiado corto. Tiene %s caracteres y debe tener al menos %s.",
+                $matches[3],
+                $matches[4],
+                $matches[5]
+            )]];
+        }
+
         if (
             preg_match(
                 "/value has a length of '(\d+)'; this underruns the allowed minimum length of '(\d+)'/i",
@@ -243,7 +341,7 @@ class CfdiXmlErrorTranslator
                 $matches[1]
             )]];
         }
-
+        // var_dump($error);
         // Tipo de dato incorrecto
         if (
             str_contains(
@@ -278,6 +376,16 @@ class CfdiXmlErrorTranslator
         if (
             preg_match(
                 "/Element '([^']+)',\s*attribute '([^']+)'/i",
+                $error,
+                $matches
+            )
+        ) {
+            return $this->buildFieldName($matches[1], $matches[2]);
+        }
+
+        if (
+            preg_match(
+                "/Element '([^']+)':\s*The attribute '([^']+)'/i",
                 $error,
                 $matches
             )
