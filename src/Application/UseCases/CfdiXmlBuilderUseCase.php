@@ -103,7 +103,7 @@ class CfdiXmlBuilderUseCase
 
         // 5. Nodo Conceptos
         $conceptosNode = $this->xml->createElement('cfdi:Conceptos');
-        
+
         foreach ($factura->conceptos as $concepto) {
             $conceptosNode->appendChild($this->buildConceptoNode($concepto));
         }

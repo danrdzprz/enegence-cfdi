@@ -1,4 +1,5 @@
 <?php
+
 $payload = $validation['data'] ?? [];
 $pretty = json_encode($payload ?: ['comprobante' => []], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
 ?>

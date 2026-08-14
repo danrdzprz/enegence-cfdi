@@ -6,14 +6,13 @@ use Src\Application\UseCases\CfdiXmlBuilderUseCase;
 use Src\Application\UseCases\ValidateXMLUsingXSDUseCase;
 use Src\Application\Dtos\FacturaDTO;
 
-
 final class ValidateInvoiceService
 {
     private CfdiXmlBuilderUseCase $cfdiXmlBuilderUseCase;
     private ValidateXMLUsingXSDUseCase $validateXMLUsingXSDUseCase;
-    
-    public function __construct(
-    ) {
+
+    public function __construct()
+    {
         $this->cfdiXmlBuilderUseCase = new CfdiXmlBuilderUseCase();
         $this->validateXMLUsingXSDUseCase = new ValidateXMLUsingXSDUseCase();
     }

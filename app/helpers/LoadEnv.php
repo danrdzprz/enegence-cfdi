@@ -25,7 +25,7 @@ class LoadEnv
     }
 
     public function get(string $name): ?string
-    {  
+    {
         return $_ENV[$name] ?? null;
     }
 }

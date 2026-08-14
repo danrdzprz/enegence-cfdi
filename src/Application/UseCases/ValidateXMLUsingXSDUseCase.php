@@ -13,8 +13,8 @@ final class ValidateXMLUsingXSDUseCase
 {
     private CfdiXmlErrorTranslator $errorTranslator;
 
-    public function __construct(
-    ) {
+    public function __construct()
+    {
         $this->errorTranslator = new CfdiXmlErrorTranslator();
     }
 
@@ -23,7 +23,7 @@ final class ValidateXMLUsingXSDUseCase
         $dom = new DOMDocument();
 
         $dom->loadXML($xmlDocument);
-        
+
         libxml_use_internal_errors(true);
 
         $valid = $dom->schemaValidate($xsdPath);
@@ -32,13 +32,13 @@ final class ValidateXMLUsingXSDUseCase
         $result = [];
         if (!$valid) {
             $errors = $this->getLibXmlErrors();
-            
+
             $result = [
                 'valid' => false,
                 'errors' => $errors,
                 'message' => 'El XML no es válido según el XSD proporcionado.',
             ];
-        }else {
+        } else {
             $result = [
                 'valid' => true,
                 'xml' => $xmlDocument,
@@ -54,7 +54,7 @@ final class ValidateXMLUsingXSDUseCase
     private function getLibXmlErrors(): array
     {
         $errors = libxml_get_errors();
-        
+
         $formattedErrors = $this->errorTranslator->translate($errors);
 
         return $formattedErrors;

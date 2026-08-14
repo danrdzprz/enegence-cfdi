@@ -50,11 +50,13 @@ class CfdiXmlErrorTranslator
         $field = $this->extractFieldName($error);
 
         // Atributo requerido
-        if (preg_match(
-            "/Element '([^']+)',\s*attribute '([^']+)' is required but missing/i",
-            $error,
-            $matches
-        )) {
+        if (
+            preg_match(
+                "/Element '([^']+)',\s*attribute '([^']+)' is required but missing/i",
+                $error,
+                $matches
+            )
+        ) {
             $field = $this->buildFieldName($matches[1], $matches[2]);
 
             return [$field => [sprintf(
@@ -64,11 +66,13 @@ class CfdiXmlErrorTranslator
         }
 
         // Atributo no permitido
-        if (preg_match(
-            "/Element '([^']+)',\s*attribute '([^']+)' is not allowed/i",
-            $error,
-            $matches
-        )) {
+        if (
+            preg_match(
+                "/Element '([^']+)',\s*attribute '([^']+)' is not allowed/i",
+                $error,
+                $matches
+            )
+        ) {
             $field = $this->buildFieldName($matches[1], $matches[2]);
 
             return [$field => [sprintf(
@@ -78,11 +82,13 @@ class CfdiXmlErrorTranslator
         }
 
         // Elemento o atributo no esperado
-        if (preg_match(
-            "/Element '([^']+)': This element is not expected\.(.*)/i",
-            $error,
-            $matches
-        )) {
+        if (
+            preg_match(
+                "/Element '([^']+)': This element is not expected\.(.*)/i",
+                $error,
+                $matches
+            )
+        ) {
             $field = $this->buildFieldName($matches[1]);
 
             return [$field => [sprintf(
@@ -92,11 +98,13 @@ class CfdiXmlErrorTranslator
         }
 
         // Elemento no definido
-        if (preg_match(
-            "/Element '([^']+)' is not a member of the element declaration/i",
-            $error,
-            $matches
-        )) {
+        if (
+            preg_match(
+                "/Element '([^']+)' is not a member of the element declaration/i",
+                $error,
+                $matches
+            )
+        ) {
             $field = $this->buildFieldName($matches[1]);
 
             return [$field => [sprintf(
@@ -106,11 +114,13 @@ class CfdiXmlErrorTranslator
         }
 
         // Contenido inválido
-        if (preg_match(
-            "/Element '([^']+)' has invalid content/i",
-            $error,
-            $matches
-        )) {
+        if (
+            preg_match(
+                "/Element '([^']+)' has invalid content/i",
+                $error,
+                $matches
+            )
+        ) {
             $field = $this->buildFieldName($matches[1]);
 
             return [$field => [sprintf(
@@ -120,11 +130,13 @@ class CfdiXmlErrorTranslator
         }
 
         // Valor inválido
-        if (preg_match(
-            "/Element '([^']+)': '([^']+)' is not a valid value/i",
-            $error,
-            $matches
-        )) {
+        if (
+            preg_match(
+                "/Element '([^']+)': '([^']+)' is not a valid value/i",
+                $error,
+                $matches
+            )
+        ) {
             $field = $this->buildFieldName($matches[1]);
 
             return [$field => [sprintf(
@@ -135,11 +147,13 @@ class CfdiXmlErrorTranslator
         }
 
         // Longitud exacta
-        if (preg_match(
-            "/value has a length of '(\d+)'; this differs from the allowed length of '(\d+)'/i",
-            $error,
-            $matches
-        )) {
+        if (
+            preg_match(
+                "/value has a length of '(\d+)'; this differs from the allowed length of '(\d+)'/i",
+                $error,
+                $matches
+            )
+        ) {
             $field = $field ?? 'xml';
 
             return [$field => [sprintf(
@@ -150,11 +164,13 @@ class CfdiXmlErrorTranslator
         }
 
         // Longitud mínima
-        if (preg_match(
-            "/value has a length of '(\d+)'; this underruns the allowed minimum length of '(\d+)'/i",
-            $error,
-            $matches
-        )) {
+        if (
+            preg_match(
+                "/value has a length of '(\d+)'; this underruns the allowed minimum length of '(\d+)'/i",
+                $error,
+                $matches
+            )
+        ) {
             $field = $field ?? 'xml';
 
             return [$field => [sprintf(
@@ -165,11 +181,13 @@ class CfdiXmlErrorTranslator
         }
 
         // Longitud máxima
-        if (preg_match(
-            "/value has a length of '(\d+)'; this exceeds the allowed maximum length of '(\d+)'/i",
-            $error,
-            $matches
-        )) {
+        if (
+            preg_match(
+                "/value has a length of '(\d+)'; this exceeds the allowed maximum length of '(\d+)'/i",
+                $error,
+                $matches
+            )
+        ) {
             $field = $field ?? 'xml';
 
             return [$field => [sprintf(
@@ -180,11 +198,13 @@ class CfdiXmlErrorTranslator
         }
 
         // Error de patrón
-        if (preg_match(
-            "/Element '([^']+)',\s*attribute '([^']+)': \[facet 'pattern'\]\s*The value '([^']+)' is not accepted by the pattern/i",
-            $error,
-            $matches
-        )) {
+        if (
+            preg_match(
+                "/Element '([^']+)',\s*attribute '([^']+)': \[facet 'pattern'\]\s*The value '([^']+)' is not accepted by the pattern/i",
+                $error,
+                $matches
+            )
+        ) {
             $field = $this->buildFieldName($matches[1], $matches[2]);
 
             return [$field => [sprintf(
@@ -193,11 +213,13 @@ class CfdiXmlErrorTranslator
             )]];
         }
 
-        if (preg_match(
-            "/The value '([^']+)' is not accepted by the pattern/i",
-            $error,
-            $matches
-        )) {
+        if (
+            preg_match(
+                "/The value '([^']+)' is not accepted by the pattern/i",
+                $error,
+                $matches
+            )
+        ) {
             $field = $field ?? 'xml';
 
             return [$field => [sprintf(
@@ -207,11 +229,13 @@ class CfdiXmlErrorTranslator
         }
 
         // Valor fuera de catálogo
-        if (preg_match(
-            "/The value '([^']+)' is not an element of the set/i",
-            $error,
-            $matches
-        )) {
+        if (
+            preg_match(
+                "/The value '([^']+)' is not an element of the set/i",
+                $error,
+                $matches
+            )
+        ) {
             $field = $field ?? 'xml';
 
             return [$field => [sprintf(
@@ -221,10 +245,12 @@ class CfdiXmlErrorTranslator
         }
 
         // Tipo de dato incorrecto
-        if (str_contains(
-            strtolower($error),
-            'not a valid value of the atomic type'
-        )) {
+        if (
+            str_contains(
+                strtolower($error),
+                'not a valid value of the atomic type'
+            )
+        ) {
             $field = $field ?? 'xml';
 
             return [$field => ['El valor proporcionado no tiene el tipo de dato esperado.']];
@@ -249,19 +275,23 @@ class CfdiXmlErrorTranslator
 
     private function extractFieldName(string $error): ?string
     {
-        if (preg_match(
-            "/Element '([^']+)',\s*attribute '([^']+)'/i",
-            $error,
-            $matches
-        )) {
+        if (
+            preg_match(
+                "/Element '([^']+)',\s*attribute '([^']+)'/i",
+                $error,
+                $matches
+            )
+        ) {
             return $this->buildFieldName($matches[1], $matches[2]);
         }
 
-        if (preg_match(
-            "/Element '([^']+)'/i",
-            $error,
-            $matches
-        )) {
+        if (
+            preg_match(
+                "/Element '([^']+)'/i",
+                $error,
+                $matches
+            )
+        ) {
             return $this->buildFieldName($matches[1]);
         }
 

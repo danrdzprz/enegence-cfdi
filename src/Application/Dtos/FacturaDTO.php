@@ -15,7 +15,8 @@ readonly class ComprobanteDTO
         public string $lugarExpedicion,
         public string $serie,
         public string $folio,
-    ) {}
+    ) {
+    }
 
     public static function fromArray(array $data): self
     {
@@ -40,7 +41,8 @@ readonly class EmisorDTO
         public string $rfc,
         public string $nombre,
         public string $regimenFiscal,
-    ) {}
+    ) {
+    }
 
     public static function fromArray(array $data): self
     {
@@ -60,7 +62,8 @@ readonly class ReceptorDTO
         public string $regimenFiscalReceptor,
         public string $domicilioFiscalReceptor,
         public string $usoCFDI,
-    ) {}
+    ) {
+    }
 
     public static function fromArray(array $data): self
     {
@@ -85,7 +88,8 @@ readonly class ConceptoDTO
         public string $descripcion,
         public string $objetoImp,
         public float $iva,
-    ) {}
+    ) {
+    }
 
     public static function fromArray(array $data): self
     {
@@ -112,7 +116,8 @@ readonly class FacturaDTO
         public EmisorDTO $emisor,
         public ReceptorDTO $receptor,
         public array $conceptos,
-    ) {}
+    ) {
+    }
 
     public static function fromJson(string $json): self
     {

@@ -23,9 +23,9 @@ $baseUrl = '/';
 
     <main class="container main-container my-5">
 
-        <?php if ($activePage === 'json'): ?>
+        <?php if ($activePage === 'json') : ?>
             <?php require __DIR__ . '/json_view.php'; ?>
-        <?php else: ?>
+        <?php else : ?>
             <?php require __DIR__ . '/form_view.php'; ?>
         <?php endif; ?>
        
