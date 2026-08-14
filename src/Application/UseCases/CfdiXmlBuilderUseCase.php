@@ -130,12 +130,30 @@ class CfdiXmlBuilderUseCase
             $this->comprobanteNode->appendChild($impuestosGlobalNode);
         }
 
+        $conceptosSummary = [];
+        foreach ($factura->conceptos as $concepto) {
+            $importeConcepto = $concepto->cantidad * $concepto->valorUnitario;
+            $ivaConcepto = $importeConcepto * ($concepto->iva ?? 0.0);
+            $totalConcepto = $importeConcepto + $ivaConcepto;
+
+            $conceptosSummary[] = [
+                'descripcion' => $concepto->descripcion,
+                'cantidad' => $concepto->cantidad,
+                'valor_unitario' => $this->roundAmount($concepto->valorUnitario),
+                'importe' => $this->roundAmount($importeConcepto),
+                'base_impuestos' => $this->roundAmount($importeConcepto),
+                'iva' => $this->roundAmount($ivaConcepto),
+                'total' => $this->roundAmount($totalConcepto),
+            ];
+        }
+
         return [
             'xml' => $this->xml->saveXML(),
             'summary' => [
-                'subTotal' => $subTotal,
-                'totalIva' => $totalIva,
-                'total'    => $total,
+                'conceptos' => $conceptosSummary,
+                'subtotal' => $this->roundAmount($subTotal),
+                'total_impuestos_trasladados' => $this->roundAmount($totalIva),
+                'total_cfdi' => $this->roundAmount($total),
             ],
         ];
     }
@@ -192,5 +210,10 @@ class CfdiXmlBuilderUseCase
     private function formatAmount(float $amount): string
     {
         return number_format($amount, 2, '.', '');
+    }
+
+    private function roundAmount(float $amount): float
+    {
+        return round($amount, 2);
     }
 }

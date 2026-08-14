@@ -3,6 +3,11 @@
 $values = $validation['data'] ?? [];
 $errors = $validation['errors'] ?? [];
 ?>
+<style>
+    .custom-success-table {
+        border-color: var(--bs-success-border-subtle) !important;
+    }
+</style>
 <div class="container py-3">
     <form method="POST" action="javascript:void(0);" id="factura-form">
 
@@ -18,12 +23,8 @@ $errors = $validation['errors'] ?? [];
             </div>
         </div>
 
-        <!-- {{-- errors --}} -->
-        
-
         <hr>
 
-        
 
         <div class="alert alert-danger d-none" id="error-alert">
             <h4 class="alert-heading">CFDI No Válido</h4>
@@ -36,33 +37,48 @@ $errors = $validation['errors'] ?? [];
             <h4 class="alert-heading">CFDI Valido</h4>
             
             <div class="row">
-                <div class="col">
+                <div class="col-md-4">
                     <div class="d-flex flex-row">
                         <p class="me-2"><strong>Resumen</strong></p>
                     </div>
                     <div class="d-flex flex-row">
                         <ul class="mb-0" id="success-summary">
-                            <!-- <li><strong>Subtotal</strong> 5567.40 </li>
-                            <li><strong>Total Impuestos Trasladados</strong> 890.78 </li>
-                            <li><strong>Total Impuestos Retenidos</strong> 0.00 </li>
-                            <li><strong>Total</strong> 6458.18 </li> -->
                         </ul>
                     </div>
 
-                    
                 </div>
-                <div class="col">
+                <div class="col-md-8">
                     <div class="d-flex flex-row">
                         <p class="me-2"><strong>Conceptos</strong></p>
                     </div>
-                    <div class="d-flex flex-row" id="success-conceptos">
-                        <!-- <ul id="success-list" class="mb-0">
-                            <li><strong>Descripción</strong> 20250206C010K18-A19110:Transacciones bilaterales financieras en el MDA al receptor </li>
-                            <li><strong>Importe</strong> 5567.40 </li>
-                            <li><strong>Base Impuestos</strong> 5567.40 </li>
-                        </ul> -->
-                    <hr>
-                    </div>
+                
+                    <!-- "conceptos": [
+                        {
+                            "descripcion": "20250206C010K18-A19110:Transacciones bilaterales financieras en el MDA al receptor",
+                            "cantidad": 2,
+                            "valor_unitario": 5567.4,
+                            "importe": 11134.8,
+                            "base_impuestos": 11134.8,
+                            "iva": 1781.57,
+                            "total": 12916.37
+                        }
+                    ], -->
+
+                    <table class="table table-bordered table-striped custom-success-table">
+                        <thead>
+                            <tr>
+                                <th>Descripción</th>
+                                <th>Cantidad</th>
+                                <th>Valor Unitario</th>
+                                <th>Importe</th>
+                                <th>Base Impuestos</th>
+                                <th>IVA</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody id="success-conceptos">
+                        </tbody>
+                    </table>
 
                     
                 </div>
@@ -464,27 +480,24 @@ $errors = $validation['errors'] ?? [];
                 
                 if(messages.conceptos && messages.conceptos.length > 0) {
                     messages.conceptos.forEach((concepto) => {
-                        const ul = document.createElement('ul');
-                        ul.classList.add('mb-0');
-                        ul.innerHTML = `
-                            <li><strong>Descripción</strong> ${concepto.descripcion} </li>
-                            <li><strong>Importe</strong> ${concepto.importe} </li>
-                            <li><strong>Base Impuestos</strong> ${concepto.baseImpuestos} </li>
-                            <li><strong>IVA</strong> ${concepto.iva} </li>
-                            <li><strong>IEPS</strong> ${concepto.ieps} </li>
-                            <li><strong>IVA Retenido</strong> ${concepto.ivaRetenido} </li>
-                            <li><strong>ISR Retenido</strong> ${concepto.isrRetenido} </li>
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td>${concepto.descripcion}</td>
+                            <td>${concepto.cantidad}</td>
+                            <td>${concepto.valor_unitario}</td>
+                            <td>${concepto.importe}</td>
+                            <td>${concepto.base_impuestos}</td>
+                            <td>${concepto.iva}</td>
+                            <td>${concepto.total}</td>
                         `;
-                        successConceptos.appendChild(ul);
-                        ul.insertAdjacentHTML('afterend', '<hr>'); // Add a horizontal line after each concepto
-                        
+                        successConceptos.appendChild(tr);
                     });
                 }
                 
                 for (const key in messages) {
                     if (messages.hasOwnProperty(key) && key !== 'conceptos') {
                         const li = document.createElement('li');
-                        li.innerHTML = `<strong>${key}</strong>: ${messages[key]}`;
+                        li.innerHTML = `<strong>${key.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())}</strong>: ${messages[key]}`;
                         successSummary.appendChild(li);
                     }
                 }
