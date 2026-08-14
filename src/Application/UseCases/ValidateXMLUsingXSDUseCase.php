@@ -18,7 +18,7 @@ final class ValidateXMLUsingXSDUseCase
         $this->errorTranslator = new CfdiXmlErrorTranslator();
     }
 
-    public function valid(string $xmlDocument, string $xsdPath): array
+    public function validate(string $xmlDocument, string $xsdPath): array
     {
         $dom = new DOMDocument();
 

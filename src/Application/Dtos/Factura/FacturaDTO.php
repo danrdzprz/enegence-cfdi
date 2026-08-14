@@ -20,9 +20,8 @@ readonly class FacturaDTO
     ) {
     }
 
-    public static function fromJson(string $json): self
+    public static function fromArray(array $data): self
     {
-        $data = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
 
         return new self(
             comprobante: ComprobanteDTO::fromArray($data['comprobante']),

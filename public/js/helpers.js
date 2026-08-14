@@ -23,7 +23,11 @@
                     const fieldErrors = errors[field];
                     fieldErrors.forEach((error) => {
                         const li = document.createElement('li');
-                        li.innerHTML = `Campo <strong>${field}</strong>: ${error.message} Línea ${error.line}, Columna ${error.column}`;
+                        if (error.line && error.column) {
+                            li.innerHTML = `Campo <strong>${field}</strong>: ${error.message} Línea ${error.line}, Columna ${error.column}`;
+                        } else {
+                            li.innerHTML = `Campo <strong>${field}</strong>: ${error.message}`;
+                        }
                         errorList.appendChild(li);
                     });
                 }
