@@ -369,7 +369,7 @@ $errors = $validation['errors'] ?? [];
                         console.log('Verification result:', result);
                         // Handle the result as needed
                     } else {
-                        if(result.errors && result.errors.length > 0) {
+                        if(result.errors && Object.keys(result.errors).length > 0) {
                             setErrorMessages(result.errors);
                         } else {
                             setErrorMessages(['Unknown error occurred during verification.']);
@@ -392,14 +392,17 @@ $errors = $validation['errors'] ?? [];
             const setErrorMessages = (errors) => {
                 const errorAlert = document.getElementById('error-alert');
                 const errorList = document.getElementById('error-list');
-
-                if (errors.length > 0) {
-                    errorList.innerHTML = '';
-                    errors.forEach((error) => {
-                        const li = document.createElement('li');
-                        li.textContent = `Línea ${error.line}, Columna ${error.column}: ${error.message}`;
-                        errorList.appendChild(li);
-                    });
+                for (const field in errors) {
+                    if (errors.hasOwnProperty(field)) {
+                        const fieldErrors = errors[field];
+                        fieldErrors.forEach((error) => {
+                            const li = document.createElement('li');
+                            li.innerHTML = `Campo <strong>${field}</strong>: ${error.message} Línea ${error.line}, Columna ${error.column}`;
+                            errorList.appendChild(li);
+                        });
+                    }
+                }
+                if (Object.keys(errors).length > 0) {
                     errorAlert.classList.remove('d-none');
                 } else {
                     errorAlert.classList.add('d-none');

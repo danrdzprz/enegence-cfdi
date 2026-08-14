@@ -6,16 +6,21 @@ use Src\Application\DTOs\FacturaDTO;
 use Src\Application\DTOs\ConceptoDTO;
 use DOMDocument;
 use DOMElement;
+use Src\Application\UseCases\Cfdi\CfdiFaker;
 
 class CfdiXmlBuilderUseCase
 {
     private DOMDocument $xml;
     private DOMElement $comprobanteNode;
 
+    private CfdiFaker $cfdiFaker;
+
     public function __construct()
     {
         $this->xml = new DOMDocument('1.0', 'UTF-8');
         $this->xml->formatOutput = true;
+
+        $this->cfdiFaker = new CfdiFaker();
     }
 
     public function build(FacturaDTO $factura): DOMDocument
@@ -51,11 +56,11 @@ class CfdiXmlBuilderUseCase
         );
 
         // NoCertificado → número de serie de tu CSD.
-        // $noCertificado = $factura->comprobante->noCertificado;
+        $noCertificado = $this->cfdiFaker->generateFakeCertificateNumber();
         // Certificado → certificado público .cer, convertido a Base64.
-        // $certificado = base64_encode(file_get_contents($factura->comprobante->certificadoPath));
+        $certificado = $this->cfdiFaker->generateFakeCertificate();
         // Sello → firma de la cadena original utilizando tu .key y contraseña.
-        // $sello = $factura->comprobante->sello;
+        $sello = $this->cfdiFaker->generateFakeSeal();
         // Atributos de Comprobante
         $this->setAttributes($this->comprobanteNode, [
             'Version'           => $factura->comprobante->version,
@@ -71,9 +76,9 @@ class CfdiXmlBuilderUseCase
             'MetodoPago'        => $factura->comprobante->metodoPago,
             'LugarExpedicion'   => $factura->comprobante->lugarExpedicion,
             'Exportacion'       => $factura->comprobante->exportacion,
-            // 'Sello'             => $factura->comprobante->sello,
-            // 'NoCertificado'     => $factura->comprobante->noCertificado,
-            // 'Certificado'       => $factura->comprobante->certificado,
+            'Sello'             => $sello,
+            'NoCertificado'     => $noCertificado,
+            'Certificado'       => $certificado,
         ]);
 
         // 3. Nodo Emisor
