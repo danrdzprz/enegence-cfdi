@@ -3,11 +3,6 @@
 $values = $validation['data'] ?? [];
 $errors = $validation['errors'] ?? [];
 ?>
-<style>
-    .custom-success-table {
-        border-color: var(--bs-success-border-subtle) !important;
-    }
-</style>
 <div class="container py-3">
     <form method="POST" action="javascript:void(0);" id="factura-form">
 
@@ -52,19 +47,7 @@ $errors = $validation['errors'] ?? [];
                         <p class="me-2"><strong>Conceptos</strong></p>
                     </div>
                 
-                    <!-- "conceptos": [
-                        {
-                            "descripcion": "20250206C010K18-A19110:Transacciones bilaterales financieras en el MDA al receptor",
-                            "cantidad": 2,
-                            "valor_unitario": 5567.4,
-                            "importe": 11134.8,
-                            "base_impuestos": 11134.8,
-                            "iva": 1781.57,
-                            "total": 12916.37
-                        }
-                    ], -->
-
-                    <table class="table table-bordered table-striped custom-success-table">
+                    <table class="table table-sm table-bordered custom-success-table">
                         <thead>
                             <tr>
                                 <th>Descripción</th>
@@ -307,6 +290,8 @@ $errors = $validation['errors'] ?? [];
         </div>
     </form>
 </div>
+<script src="/js/helpers.js"></script>
+
 <script>
         (() => {
             const form = document.getElementById('factura-form');
@@ -436,91 +421,91 @@ $errors = $validation['errors'] ?? [];
                 }
             };
 
-            const clearErrorMessages = () => {
-                const errorAlert = document.getElementById('error-alert');
-                const errorList = document.getElementById('error-list');
+            // const clearErrorMessages = () => {
+            //     const errorAlert = document.getElementById('error-alert');
+            //     const errorList = document.getElementById('error-list');
 
-                errorList.innerHTML = '';
-                errorAlert.classList.add('d-none');
-            };
+            //     errorList.innerHTML = '';
+            //     errorAlert.classList.add('d-none');
+            // };
 
-            const setErrorMessages = (errors) => {
-                const errorAlert = document.getElementById('error-alert');
-                const errorList = document.getElementById('error-list');
-                for (const field in errors) {
-                    if (errors.hasOwnProperty(field)) {
-                        const fieldErrors = errors[field];
-                        fieldErrors.forEach((error) => {
-                            const li = document.createElement('li');
-                            li.innerHTML = `Campo <strong>${field}</strong>: ${error.message} Línea ${error.line}, Columna ${error.column}`;
-                            errorList.appendChild(li);
-                        });
-                    }
-                }
-                if (Object.keys(errors).length > 0) {
-                    errorAlert.classList.remove('d-none');
-                } else {
-                    errorAlert.classList.add('d-none');
-                }
-            };
+            // const setErrorMessages = (errors) => {
+            //     const errorAlert = document.getElementById('error-alert');
+            //     const errorList = document.getElementById('error-list');
+            //     for (const field in errors) {
+            //         if (errors.hasOwnProperty(field)) {
+            //             const fieldErrors = errors[field];
+            //             fieldErrors.forEach((error) => {
+            //                 const li = document.createElement('li');
+            //                 li.innerHTML = `Campo <strong>${field}</strong>: ${error.message} Línea ${error.line}, Columna ${error.column}`;
+            //                 errorList.appendChild(li);
+            //             });
+            //         }
+            //     }
+            //     if (Object.keys(errors).length > 0) {
+            //         errorAlert.classList.remove('d-none');
+            //     } else {
+            //         errorAlert.classList.add('d-none');
+            //     }
+            // };
 
-            const clearSuccessMessages = () => {
-                const successAlert = document.getElementById('success-alert');
-                const successConceptos = document.getElementById('success-conceptos');
-                const successSummary = document.getElementById('success-summary');
-                successConceptos.innerHTML = '';
-                successSummary.innerHTML = '';
-                successAlert.classList.add('d-none');
-            };
+            // const clearSuccessMessages = () => {
+            //     const successAlert = document.getElementById('success-alert');
+            //     const successConceptos = document.getElementById('success-conceptos');
+            //     const successSummary = document.getElementById('success-summary');
+            //     successConceptos.innerHTML = '';
+            //     successSummary.innerHTML = '';
+            //     successAlert.classList.add('d-none');
+            // };
 
-            const setSuccessMessages = (messages) => {
-                const successAlert = document.getElementById('success-alert');
-                const successConceptos = document.getElementById('success-conceptos');
-                const successSummary = document.getElementById('success-summary');
+            // const setSuccessMessages = (messages) => {
+            //     const successAlert = document.getElementById('success-alert');
+            //     const successConceptos = document.getElementById('success-conceptos');
+            //     const successSummary = document.getElementById('success-summary');
                 
-                if(messages.conceptos && messages.conceptos.length > 0) {
-                    messages.conceptos.forEach((concepto) => {
-                        const tr = document.createElement('tr');
-                        tr.innerHTML = `
-                            <td>${concepto.descripcion}</td>
-                            <td>${concepto.cantidad}</td>
-                            <td>${concepto.valor_unitario}</td>
-                            <td>${concepto.importe}</td>
-                            <td>${concepto.base_impuestos}</td>
-                            <td>${concepto.iva}</td>
-                            <td>${concepto.total}</td>
-                        `;
-                        successConceptos.appendChild(tr);
-                    });
-                }
+            //     if(messages.conceptos && messages.conceptos.length > 0) {
+            //         messages.conceptos.forEach((concepto) => {
+            //             const tr = document.createElement('tr');
+            //             tr.innerHTML = `
+            //                 <td>${concepto.descripcion}</td>
+            //                 <td>${concepto.cantidad}</td>
+            //                 <td>${concepto.valor_unitario}</td>
+            //                 <td>${concepto.importe}</td>
+            //                 <td>${concepto.base_impuestos}</td>
+            //                 <td>${concepto.iva}</td>
+            //                 <td>${concepto.total}</td>
+            //             `;
+            //             successConceptos.appendChild(tr);
+            //         });
+            //     }
                 
-                for (const key in messages) {
-                    if (messages.hasOwnProperty(key) && key !== 'conceptos') {
-                        const li = document.createElement('li');
-                        li.innerHTML = `<strong>${key.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())}</strong>: ${messages[key]}`;
-                        successSummary.appendChild(li);
-                    }
-                }
+            //     for (const key in messages) {
+            //         if (messages.hasOwnProperty(key) && key !== 'conceptos') {
+            //             const li = document.createElement('li');
+            //             li.innerHTML = `<strong>${key.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())}</strong>: ${messages[key]}`;
+            //             successSummary.appendChild(li);
+            //         }
+            //     }
 
 
-                if ((messages.conceptos && messages.conceptos.length > 0) || messages.subtotal) {
-                    successAlert.classList.remove('d-none');
-                } else {
-                    successAlert.classList.add('d-none');
-                }
-            };
+            //     if ((messages.conceptos && messages.conceptos.length > 0) || messages.subtotal) {
+            //         successAlert.classList.remove('d-none');
+            //     } else {
+            //         successAlert.classList.add('d-none');
+            //     }
+            // };
 
-            const downloadXML = (xmlContent) => {
-                const blob = new Blob([xmlContent], { type: 'application/xml' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = 'invoice.xml';
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                URL.revokeObjectURL(url);
-            };
+            // const downloadXML = (xmlContent) => {
+            //     const blob = new Blob([xmlContent], { type: 'application/xml' });
+            //     const url = URL.createObjectURL(blob);
+            //     const a = document.createElement('a');
+            //     a.href = url;
+            //     a.download = 'invoice.xml';
+            //     document.body.appendChild(a);
+            //     a.click();
+            //     document.body.removeChild(a);
+            //     URL.revokeObjectURL(url);
+            // };
             
 
             reindexConceptos();

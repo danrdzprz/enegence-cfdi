@@ -1,0 +1,8 @@
+ .custom-success-table thead th {
+     background-color: #e6f4ea !important;
+ }
+
+ /*hover*/
+ .custom-success-table tbody tr:hover {
+     background-color: #e6f4ea !important;
+ }
