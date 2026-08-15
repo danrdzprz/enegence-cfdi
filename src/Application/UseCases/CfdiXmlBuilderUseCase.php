@@ -10,15 +10,18 @@ use Src\Application\UseCases\Cfdi\CfdiFaker;
 
 class CfdiXmlBuilderUseCase
 {
+    private const DECIMAL_PRECISION = 6;
     private DOMDocument $xml;
     private DOMElement $comprobanteNode;
+    private int $maxCurrencyDecimals;
 
     private CfdiFaker $cfdiFaker;
 
-    public function __construct()
+    public function __construct(int $maxCurrencyDecimals = 2)
     {
         $this->xml = new DOMDocument('1.0', 'UTF-8');
         $this->xml->formatOutput = true;
+        $this->maxCurrencyDecimals = $maxCurrencyDecimals;
 
         $this->cfdiFaker = new CfdiFaker();
     }
@@ -26,16 +29,16 @@ class CfdiXmlBuilderUseCase
     public function build(FacturaDto $factura): array
     {
         // 1. Cálculos de importes e IVA
-        $subTotal = 0.0;
-        $totalIva = 0.0;
+        $subTotal = "0.0";
+        $totalIva = "0.0";
 
         foreach ($factura->conceptos as $concepto) {
-            $importeConcepto = $concepto->cantidad * $concepto->valorUnitario;
-            $subTotal += $importeConcepto;
-            $totalIva += $importeConcepto * $concepto->iva;
+            $importeConcepto = bcmul($concepto->cantidad, $concepto->valorUnitario, self::DECIMAL_PRECISION);
+            $subTotal = bcadd($subTotal, $importeConcepto, self::DECIMAL_PRECISION);
+            $totalIva = bcadd($totalIva, bcmul($importeConcepto, $concepto->iva, self::DECIMAL_PRECISION), self::DECIMAL_PRECISION);
         }
 
-        $total = $subTotal + $totalIva;
+        $total = bcadd($subTotal, $totalIva, self::DECIMAL_PRECISION);
 
         // 2. Nodo Raíz: cfdi:Comprobante
         $this->comprobanteNode = $this->xml->createElementNS(
@@ -68,10 +71,10 @@ class CfdiXmlBuilderUseCase
             'Folio'             => $factura->comprobante->folio,
             'Fecha'             => date('Y-m-d\TH:i:s'),
             'FormaPago'         => $factura->comprobante->formaPago,
-            'SubTotal'          => $this->formatAmount($subTotal),
+            'SubTotal'          => $this->roundAmount($subTotal),
             'Moneda'            => $factura->comprobante->moneda,
             'TipoCambio'        => $factura->comprobante->tipoCambio,
-            'Total'             => $this->formatAmount($total),
+            'Total'             => $this->roundAmount($total),
             'TipoDeComprobante' => $factura->comprobante->tipoDeComprobante,
             'MetodoPago'        => $factura->comprobante->metodoPago,
             'LugarExpedicion'   => $factura->comprobante->lugarExpedicion,
@@ -112,17 +115,17 @@ class CfdiXmlBuilderUseCase
         // 6. Nodo Impuestos Globales (Traslados)
         if ($totalIva > 0) {
             $impuestosGlobalNode = $this->xml->createElement('cfdi:Impuestos');
-            $impuestosGlobalNode->setAttribute('TotalImpuestosTrasladados', $this->formatAmount($totalIva));
+            $impuestosGlobalNode->setAttribute('TotalImpuestosTrasladados', $this->roundAmount($totalIva));
 
             $trasladosGlobalNode = $this->xml->createElement('cfdi:Traslados');
             $trasladoGlobalNode = $this->xml->createElement('cfdi:Traslado');
 
             $this->setAttributes($trasladoGlobalNode, [
-                'Base'       => $this->formatAmount($subTotal),
+                'Base'       => $this->roundAmount($subTotal),
                 'Impuesto'   => '002', // 002 = IVA
                 'TipoFactor' => 'Tasa',
-                'TasaOCuota' => number_format($factura->conceptos[0]->iva, 6, '.', ''),
-                'Importe'    => $this->formatAmount($totalIva),
+                'TasaOCuota' => $concepto->iva,
+                'Importe'    => $this->roundAmount($totalIva),
             ]);
 
             $trasladosGlobalNode->appendChild($trasladoGlobalNode);
@@ -132,9 +135,9 @@ class CfdiXmlBuilderUseCase
 
         $conceptosSummary = [];
         foreach ($factura->conceptos as $concepto) {
-            $importeConcepto = $concepto->cantidad * $concepto->valorUnitario;
-            $ivaConcepto = $importeConcepto * ($concepto->iva ?? 0.0);
-            $totalConcepto = $importeConcepto + $ivaConcepto;
+            $importeConcepto = bcmul($concepto->cantidad, $concepto->valorUnitario, self::DECIMAL_PRECISION);
+            $ivaConcepto = bcmul($importeConcepto, $concepto->iva ?? '0.0', self::DECIMAL_PRECISION);
+            $totalConcepto = bcadd($importeConcepto, $ivaConcepto, self::DECIMAL_PRECISION);
 
             $conceptosSummary[] = [
                 'descripcion' => $concepto->descripcion,
@@ -160,7 +163,7 @@ class CfdiXmlBuilderUseCase
 
     private function buildConceptoNode(ConceptoDTO $concepto): DOMElement
     {
-        $importe = $concepto->cantidad * $concepto->valorUnitario;
+        $importe = bcmul($concepto->cantidad, $concepto->valorUnitario, self::DECIMAL_PRECISION);
 
         $conceptoNode = $this->xml->createElement('cfdi:Concepto');
         $this->setAttributes($conceptoNode, [
@@ -169,8 +172,8 @@ class CfdiXmlBuilderUseCase
             'ClaveUnidad'   => $concepto->claveUnidad,
             'Unidad'        => $concepto->unidad,
             'Descripcion'   => $concepto->descripcion,
-            'ValorUnitario' => $this->formatAmount($concepto->valorUnitario),
-            'Importe'       => $this->formatAmount($importe),
+            'ValorUnitario' => $this->roundAmount($concepto->valorUnitario),
+            'Importe'       => $this->roundAmount($importe),
             'ObjetoImp'     => $concepto->objetoImp,
         ]);
 
@@ -180,14 +183,14 @@ class CfdiXmlBuilderUseCase
             $trasladosNode = $this->xml->createElement('cfdi:Traslados');
             $trasladoNode  = $this->xml->createElement('cfdi:Traslado');
 
-            $importeIva = $importe * $concepto->iva;
+            $importeIva = bcmul($importe, $concepto->iva, self::DECIMAL_PRECISION);
 
             $this->setAttributes($trasladoNode, [
-                'Base'       => $this->formatAmount($importe),
+                'Base'       => $this->roundAmount($importe),
                 'Impuesto'   => '002',
                 'TipoFactor' => 'Tasa',
-                'TasaOCuota' => number_format($concepto->iva, 6, '.', ''),
-                'Importe'    => $this->formatAmount($importeIva),
+                'TasaOCuota' => $concepto->iva,
+                'Importe'    => $this->roundAmount($importeIva),
             ]);
 
             $trasladosNode->appendChild($trasladoNode);
@@ -207,13 +210,8 @@ class CfdiXmlBuilderUseCase
         }
     }
 
-    private function formatAmount(float $amount): string
+    private function roundAmount(string $amount): string
     {
-        return number_format($amount, 2, '.', '');
-    }
-
-    private function roundAmount(float $amount): float
-    {
-        return round($amount, 2);
+        return bcround($amount, $this->maxCurrencyDecimals);
     }
 }
