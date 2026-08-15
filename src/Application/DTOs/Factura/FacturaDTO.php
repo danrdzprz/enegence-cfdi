@@ -1,11 +1,11 @@
 <?php
 
-namespace Src\Application\Dtos\Factura;
+namespace Src\Application\DTOs\Factura;
 
-use Src\Application\Dtos\Factura\ComprobanteDTO;
-use Src\Application\Dtos\Factura\ConceptoDTO;
-use Src\Application\Dtos\Factura\EmisorDTO;
-use Src\Application\Dtos\Factura\ReceptorDTO;
+use Src\Application\DTOs\Factura\ComprobanteDTO;
+use Src\Application\DTOs\Factura\ConceptoDTO;
+use Src\Application\DTOs\Factura\EmisorDTO;
+use Src\Application\DTOs\Factura\ReceptorDTO;
 
 readonly class FacturaDTO
 {
