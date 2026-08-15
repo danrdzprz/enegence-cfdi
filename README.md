@@ -27,6 +27,8 @@ $ ./vendor/bin/phpcs
 ## Requisitos para versión consola
 
 - `PHP 8.4` 
+- `Composer` 
+
 
 ## Requisitos para versión web
 
@@ -43,8 +45,8 @@ $ ./vendor/bin/phpcs
 ## Instalación Para ejecutar versión consola
 
 * Clonar repositorio
-* Dentro de la carpeta raíz entrar a app/console
-* Ejecutar php validate.php
+* Dentro de la carpeta raíz ejecutar => composer install
+* Dentro de la carpeta app/console, ejecutar => php validate.php
 * Genera el XML en el directorio app/Xmls
 
 ## URL de temporal del proyecto

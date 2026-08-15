@@ -63,10 +63,10 @@ function saveXmlToFile(string $xmlContent, string $filePath): void
     file_put_contents($filePath, $xmlContent);
 }
 
-function validateInvoice(): array
+function validateInvoice(string $jsonPath): array
 {
     $xsdPath = __DIR__ . '/../../app/XSDs/cfdv40.xsd';
-    $jsonPath = __DIR__ . '/../../app/json/cfdi_test.json';
+    //$jsonPath = __DIR__ . '/../../app/json/cfdi_test.json';
 
     if (!is_file($xsdPath)) {
         throw new RuntimeException('No se encontró el XSD: ' . $xsdPath);
@@ -87,9 +87,23 @@ function validateInvoice(): array
 }
 
 try {
+
+    $validJsonPath = __DIR__ . '/../../app/json/cfdi_test.json';
+    $notValidJsonPath = __DIR__ . '/../../app/json/not_valid_cfdi_test.json';
+    do{
+        echo "Seleccione el tipo de prueba:" . PHP_EOL;
+        echo "1. CFDI válido" . PHP_EOL;
+        echo "2. CFDI no válido" . PHP_EOL;
+        echo "Ingrese el número de opción (1 o 2): ";
+        $option = trim(fgets(STDIN));
+
+    } while (!in_array($option, ['1', '2']));
+
+    $jsonPath = $option === '1' ? $validJsonPath : $notValidJsonPath;
+
     printSection('CFDI - Validación de comprobante');
 
-    $result = validateInvoice();
+    $result = validateInvoice($jsonPath);
 
     if (!$result['valid']) {
         echo 'Estado: INVALIDO' . PHP_EOL;
