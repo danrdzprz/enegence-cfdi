@@ -207,7 +207,7 @@ $catalogs = $loadCatalogs->loadCatalogs();
                         <div class="row g-3">
                             <div class="col-md-2">
                                 <label for="conceptos[0][cantidad]" class="form-label fw-semibold">Cantidad</label>
-                                <input type="number" step="0.000001" data-field="cantidad" class="form-control rounded-pill" placeholder="Cantidad" value="1">
+                                <input type="text" data-field="cantidad" class="form-control rounded-pill" placeholder="Cantidad" value="1">
                             </div>
                             <div class="col-md-2">
                                 <label for="conceptos[0][claveUnidad]" class="form-label fw-semibold">Clave unidad</label>
@@ -221,7 +221,7 @@ $catalogs = $loadCatalogs->loadCatalogs();
                             </div>
                             <div class="col-md-2">
                                 <label for="conceptos[0][valorUnitario]" class="form-label fw-semibold">Valor unitario</label>
-                                <input type="number" step="0.000001" data-field="valorUnitario" class="form-control rounded-pill" placeholder="Valor unitario" value="5567.40">
+                                <input type="text" data-field="valorUnitario" class="form-control rounded-pill" placeholder="Valor unitario" value="5567.40">
                             </div>
                             <div class="col-md-3">
                                 <label for="conceptos[0][claveProdServ]" class="form-label fw-semibold">Clave prod/serv</label>
@@ -250,7 +250,7 @@ $catalogs = $loadCatalogs->loadCatalogs();
                             </div>
                             <div class="col-md-2">
                                 <label for="conceptos[0][iva]" class="form-label fw-semibold">IVA</label>
-                                <input type="number" step="0.000001" data-field="iva" class="form-control rounded-pill" placeholder="IVA" value="0.160000">
+                                <input type="text" data-field="iva" class="form-control rounded-pill" placeholder="IVA" value="0.160000">
                             </div>
                             <div class="col-md-2">
                                 <label for="conceptos[0][eliminar]" class="form-label fw-semibold">&nbsp;</label>
@@ -266,7 +266,7 @@ $catalogs = $loadCatalogs->loadCatalogs();
                     <div class="card-body">
                         <div class="row g-3">
                             <div class="col-md-2">
-                                <input type="number" step="0.000001" data-field="cantidad" class="form-control rounded-pill" placeholder="Cantidad" value="1">
+                                <input type="text" data-field="cantidad" class="form-control rounded-pill" placeholder="Cantidad" value="1">
                             </div>
                             <div class="col-md-2">
                                 <select data-field="claveUnidad" class="form-select rounded-pill">
@@ -277,7 +277,7 @@ $catalogs = $loadCatalogs->loadCatalogs();
                                 <input type="text" data-field="unidad" class="form-control rounded-pill" placeholder="Unidad" value="Mutuamente definido">
                             </div>
                             <div class="col-md-2">
-                                <input type="number" step="0.000001" data-field="valorUnitario" class="form-control rounded-pill" placeholder="Valor unitario" value="5567.40">
+                                <input type="text" data-field="valorUnitario" class="form-control rounded-pill" placeholder="Valor unitario" value="5567.40">
                             </div>
                             <div class="col-md-3">
                                 <select data-field="claveProdServ" class="form-select rounded-pill">
@@ -302,7 +302,7 @@ $catalogs = $loadCatalogs->loadCatalogs();
                                 </select>
                             </div>
                             <div class="col-md-2">
-                                <input type="number" step="0.000001" data-field="iva" class="form-control rounded-pill" placeholder="IVA" value="0.160000">
+                                <input type="text" data-field="iva" class="form-control rounded-pill" placeholder="IVA" value="0.160000">
                             </div>
                             <div class="col-md-2">
                                 <button type="button" class="btn btn-outline-danger rounded-pill w-100 remove-concepto">Eliminar</button>
