@@ -113,7 +113,7 @@ class CfdiXmlBuilderUseCase
         $this->comprobanteNode->appendChild($conceptosNode);
 
         // 6. Nodo Impuestos Globales (Traslados)
-        if ($totalIva > 0) {
+        if (bccomp($totalIva, '0.0', self::DECIMAL_PRECISION) > 0) {
             $impuestosGlobalNode = $this->xml->createElement('cfdi:Impuestos');
             $impuestosGlobalNode->setAttribute('TotalImpuestosTrasladados', $this->roundAmount($totalIva));
 
