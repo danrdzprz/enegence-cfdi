@@ -7,7 +7,7 @@ use Src\Application\UseCases\ValidateXMLUsingXSDUseCase;
 use Src\Application\DTOs\Factura\FacturaDTO;
 use Src\Domain\Validators\InvoiceInputValidator;
 
-final class ValidateInvoiceService
+final class ValidateCFDIService
 {
     private CfdiXmlBuilderUseCase $cfdiXmlBuilderUseCase;
     private ValidateXMLUsingXSDUseCase $validateXMLUsingXSDUseCase;

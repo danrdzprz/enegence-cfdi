@@ -7,7 +7,7 @@ use Src\PAC\Application\DTOs\Result\CfdiDTO as ResultCfdiDTO;
 
 use DOMDocument;
 
-final class CreateCFDIService
+final class CreateSATCFDIService
 {
     public function __construct(
         private readonly PACCfdiContract $cfdiRepository,

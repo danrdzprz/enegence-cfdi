@@ -1,10 +1,14 @@
 <?php
 
-declare(strict_types=1);
 
-require __DIR__ . '/../../vendor/autoload.php';
+namespace App\Console;
 
-use Src\Application\Services\ValidateInvoiceService;
+require __DIR__ . '../../../vendor/autoload.php';
+
+use Src\Application\Services\ValidateCFDIService;
+use RuntimeException;
+use Throwable;
+
 
 function printSection(string $title): void
 {
@@ -79,7 +83,7 @@ function validateInvoice(): array
         throw new RuntimeException('El archivo JSON de prueba no tiene un formato válido.');
     }
 
-    $validateInvoiceService = new ValidateInvoiceService();
+    $validateInvoiceService = new ValidateCFDIService();
     return $validateInvoiceService->execute((object) $payload, $xsdPath);
 }
 

@@ -1,6 +1,8 @@
 <?php 
 
-class ValidDTO
+namespace Src\Application\DTOs\Response;
+
+class ValidCFDIResponseDTO
 {
     public function __construct(
         public bool $valid,

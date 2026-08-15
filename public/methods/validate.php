@@ -2,7 +2,7 @@
 
 require __DIR__ . '../../../vendor/autoload.php';
 
-use Src\Application\Services\ValidateInvoiceService;
+use Src\Application\Services\ValidateCFDIService;
 use App\Helpers\LoadEnv;
 
 header('Content-Type: application/json');
@@ -35,6 +35,6 @@ function validateInvoice(array $payload): array
     $env = new LoadEnv();
     $xsdPath = __DIR__ . '/../../app/XSDs/cfdv40.xsd'; // Ruta local al archivo XSD
 
-    $validateInvoiceService = new ValidateInvoiceService();
+    $validateInvoiceService = new ValidateCFDIService();
     return $validateInvoiceService->execute((object) $payload, $xsdPath);
 }
