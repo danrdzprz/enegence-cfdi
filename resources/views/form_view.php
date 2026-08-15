@@ -1,7 +1,26 @@
 <?php
 
+require_once __DIR__ . '/../../app/catalog.php';
+require_once __DIR__ . '/../../app/LoadCatalogs.php';
+
+use Src\PAC\Infrastructure\Repositories\PACCatalogRepository;
+
+$catalogRepository = new PACCatalogRepository();
+
+
 $values = $validation['data'] ?? [];
 $errors = $validation['errors'] ?? [];
+
+$catalogoTipoDeComprobante = $catalogRepository->catalogsCfdiTypes();
+$catalogoExportacion = cdfiCatalogValues('Exportacion');
+$catalogoFormaPago = $catalogRepository->catalogsPaymentForms();
+$catalogoMetodoPago = $catalogRepository->catalogsPaymentMethods();
+$catalogoRegimenFiscal = $catalogRepository->catalogsFiscalRegimens();
+$catalogoUsoCFDI = $catalogRepository->catalogsCfdiUses();
+$catalogoClaveUnidad = $catalogRepository->catalogsUnits('ZZ');
+$catalogoClaveProdServ = $catalogRepository->catalogsProductsOrServices('83101800');
+$catalogoObjetoImp = cdfiCatalogValues('ObjetoImp');
+
 ?>
 <div class="container py-3">
     <form method="POST" action="javascript:void(0);" id="factura-form">
@@ -79,34 +98,25 @@ $errors = $validation['errors'] ?? [];
                 <div class="col-md-2">
                     <label for="comprobante[tipoDeComprobante]" class="form-label fw-semibold">Tipo de comprobante</label>
                     <select name="comprobante[tipoDeComprobante]" class="form-select rounded-pill">
-                        <option value="I" selected>I</option>
-                        <option value="E">E</option>
-                        <option value="T">T</option>
-                        <option value="N">N</option>
-                        <option value="P">P</option>
+                        <?= renderCatalogOptions($catalogoTipoDeComprobante, 'I', false) ?>
                     </select>
                 </div>
                 <div class="col-md-2">
                     <label for="comprobante[exportacion]" class="form-label fw-semibold">Exportación</label>
                     <select name="comprobante[exportacion]" class="form-select rounded-pill">
-                        <option value="01" selected>01</option>
-                        <option value="02">02</option>
-                        <option value="03">03</option>
+                        <?= renderCatalogOptions($catalogoExportacion, '01', false) ?>
                     </select>
                 </div>
                 <div class="col-md-2">
                     <label for="comprobante[formaPago]" class="form-label fw-semibold">Forma de pago</label>
                     <select name="comprobante[formaPago]" class="form-select rounded-pill">
-                        <option value="99" selected>99</option>
-                        <option value="01">01</option>
-                        <option value="03">03</option>
+                        <?= renderCatalogOptions($catalogoFormaPago, '99', false) ?>
                     </select>
                 </div>
                 <div class="col-md-2">
                     <label for="comprobante[metodoPago]" class="form-label fw-semibold">Método de pago</label>
                     <select name="comprobante[metodoPago]" class="form-select rounded-pill">
-                        <option value="PPD" selected>PPD</option>
-                        <option value="PUE">PUE</option>
+                        <?= renderCatalogOptions($catalogoMetodoPago, 'PPD', false) ?>
                     </select>
                 </div>
                 <div class="col-md-2">
@@ -147,7 +157,9 @@ $errors = $validation['errors'] ?? [];
                 </div>
                 <div class="col-md-4">
                     <label for="emisor[regimenFiscal]" class="form-label fw-semibold">Régimen fiscal</label>
-                    <input type="text" name="emisor[regimenFiscal]" class="form-control rounded-pill" placeholder="Régimen fiscal" value="601" />
+                    <select name="emisor[regimenFiscal]" class="form-select rounded-pill">
+                        <?= renderCatalogOptions($catalogoRegimenFiscal, '601', false) ?>
+                    </select>
                 </div>
             </div>
         </div>
@@ -166,7 +178,9 @@ $errors = $validation['errors'] ?? [];
                 </div>
                 <div class="col-md-2">
                     <label for="receptor[regimenFiscalReceptor]" class="form-label fw-semibold">Régimen fiscal</label>
-                    <input type="text" name="receptor[regimenFiscalReceptor]" class="form-control rounded-pill" placeholder="Régimen fiscal" value="603" />
+                    <select name="receptor[regimenFiscalReceptor]" class="form-select rounded-pill">
+                        <?= renderCatalogOptions($catalogoRegimenFiscal, '603', false) ?>
+                    </select>
                 </div>
                 <div class="col-md-2">
                     <label for="receptor[domicilioFiscalReceptor]" class="form-label fw-semibold">Código postal</label>
@@ -175,7 +189,9 @@ $errors = $validation['errors'] ?? [];
 
                 <div class="col-md-3">
                     <label for="receptor[usoCFDI]" class="form-label fw-semibold">Uso CFDI</label>
-                    <input type="text" name="receptor[usoCFDI]" class="form-control rounded-pill" placeholder="Uso CFDI" value="G01" />
+                    <select name="receptor[usoCFDI]" class="form-select rounded-pill">
+                        <?= renderCatalogOptions($catalogoUsoCFDI, 'G01', false) ?>
+                    </select>
                 </div>
             </div>
         </div>
@@ -198,7 +214,9 @@ $errors = $validation['errors'] ?? [];
                             </div>
                             <div class="col-md-2">
                                 <label for="conceptos[0][claveUnidad]" class="form-label fw-semibold">Clave unidad</label>
-                                <input type="text" data-field="claveUnidad" class="form-control rounded-pill" placeholder="Clave unidad" value="ZZ">
+                                <select data-field="claveUnidad" class="form-select rounded-pill">
+                                    <?= renderCatalogOptions($catalogoClaveUnidad, 'ZZ', false) ?>
+                                </select>
                             </div>
                             <div class="col-md-3">
                                 <label for="conceptos[0][unidad]" class="form-label fw-semibold">Unidad</label>
@@ -210,7 +228,9 @@ $errors = $validation['errors'] ?? [];
                             </div>
                             <div class="col-md-3">
                                 <label for="conceptos[0][claveProdServ]" class="form-label fw-semibold">Clave prod/serv</label>
-                                <input type="text" data-field="claveProdServ" class="form-control rounded-pill" placeholder="Clave prod/serv" value="83101800">
+                                <select data-field="claveProdServ" class="form-select rounded-pill">
+                                    <?= renderCatalogOptions($catalogoClaveProdServ, '83101800', false) ?>
+                                </select>
                             </div>
 
                             <div class="col-md-6">
@@ -221,9 +241,7 @@ $errors = $validation['errors'] ?? [];
                             <div class="col-md-2">
                                 <label for="conceptos[0][objetoImp]" class="form-label fw-semibold">Objeto Imp</label>
                                 <select data-field="objetoImp" class="form-select rounded-pill">
-                                    <option value="01">01</option>
-                                    <option value="02" selected>02</option>
-                                    <option value="03">03</option>
+                                    <?= renderCatalogOptions($catalogoObjetoImp, '02', false) ?>
                                 </select>
                             </div>
                             <div class="col-md-2">
@@ -247,7 +265,9 @@ $errors = $validation['errors'] ?? [];
                                 <input type="number" step="0.000001" data-field="cantidad" class="form-control rounded-pill" placeholder="Cantidad" value="1">
                             </div>
                             <div class="col-md-2">
-                                <input type="text" data-field="claveUnidad" class="form-control rounded-pill" placeholder="Clave unidad" value="ZZ">
+                                <select data-field="claveUnidad" class="form-select rounded-pill">
+                                    <?= renderCatalogOptions($catalogoClaveUnidad, 'ZZ', false) ?>
+                                </select>
                             </div>
                             <div class="col-md-3">
                                 <input type="text" data-field="unidad" class="form-control rounded-pill" placeholder="Unidad" value="Mutuamente definido">
@@ -256,7 +276,9 @@ $errors = $validation['errors'] ?? [];
                                 <input type="number" step="0.000001" data-field="valorUnitario" class="form-control rounded-pill" placeholder="Valor unitario" value="5567.40">
                             </div>
                             <div class="col-md-3">
-                                <input type="text" data-field="claveProdServ" class="form-control rounded-pill" placeholder="Clave prod/serv" value="83101800">
+                                <select data-field="claveProdServ" class="form-select rounded-pill">
+                                    <?= renderCatalogOptions($catalogoClaveProdServ, '83101800', false) ?>
+                                </select>
                             </div>
 
                             <div class="col-md-6">
@@ -265,9 +287,7 @@ $errors = $validation['errors'] ?? [];
                             </div>
                             <div class="col-md-2">
                                 <select data-field="objetoImp" class="form-select rounded-pill">
-                                    <option value="01">01</option>
-                                    <option value="02" selected>02</option>
-                                    <option value="03">03</option>
+                                    <?= renderCatalogOptions($catalogoObjetoImp, '02', false) ?>
                                 </select>
                             </div>
                             <div class="col-md-2">
