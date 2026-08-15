@@ -3,11 +3,9 @@
 namespace Src\PAC\Infrastructure\Repositories;
 
 use Src\PAC\Domain\Contracts\PACCatalogContract;
-
 use GuzzleHttp\Client;
 use GuzzleHttp\Psr7;
 use GuzzleHttp\Exception\ClientException;
-
 use App\Helpers\LoadEnv;
 
 class PACCatalogRepository implements PACCatalogContract
@@ -63,7 +61,7 @@ class PACCatalogRepository implements PACCatalogContract
      */
     public function catalogsUnits(?string $keyword = null)
     {
-        $route =  ! empty( $keyword ) ? "{$this->facturama_conf['host']}/Catalogs/Units?keyword={$keyword}" : "{$this->facturama_conf['host']}/Catalogs/Units";
+        $route =  ! empty($keyword) ? "{$this->facturama_conf['host']}/Catalogs/Units?keyword={$keyword}" : "{$this->facturama_conf['host']}/Catalogs/Units";
         $response = $this->client->request(
             'GET',
             $route,

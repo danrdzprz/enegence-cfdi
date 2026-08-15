@@ -16,9 +16,11 @@ final class Item
         public readonly ?float $Discount,
         public readonly float $Total,
         public readonly array $Taxes,
-    ) {}
+    ) {
+    }
 
-    public static function create(array $data): static {
+    public static function create(array $data): static
+    {
         return new self(
             IdProduct: $data['IdProduct'],
             Description: $data['Description'],
@@ -34,7 +36,8 @@ final class Item
         );
     }
 
-    public function toArray(): array {
+    public function toArray(): array
+    {
         return [
             'IdProduct' => $this->IdProduct,
             'Description' => $this->Description,

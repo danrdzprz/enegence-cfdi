@@ -1,17 +1,18 @@
 <?php
+
 namespace Src\Application\Services;
 
 use Src\PAC\Domain\Contracts\PACCfdiContract;
 use Src\PAC\Application\DTOs\Create\CfdiDto as CreateCfdiBillDto;
 use Src\PAC\Application\DTOs\Result\CfdiDTO as ResultCfdiDTO;
-
 use DOMDocument;
 
 final class CreateSATCFDIService
 {
     public function __construct(
         private readonly PACCfdiContract $cfdiRepository,
-    ) {}
+    ) {
+    }
 
     public function execute(string $xml): array
     {
@@ -23,6 +24,14 @@ final class CreateSATCFDIService
         $items = [];
 
         foreach ($dom->getElementsByTagName('Concepto') as $concepto) {
+            $taxes = [];
+            foreach ($concepto->getElementsByTagName('Traslado') as $traslado) {
+                $taxes[] = [
+                    'TaxType' => $traslado->getAttribute('Impuesto'),
+                    'Rate' => (float) $traslado->getAttribute('TasaOCuota'),
+                    'Amount' => (float) $traslado->getAttribute('Importe'),
+                ];
+            }
             $items[] = [
                 'IdProduct' => $concepto->getAttribute('ClaveProdServ'),
                 'Description' => $concepto->getAttribute('Descripcion'),
@@ -34,10 +43,10 @@ final class CreateSATCFDIService
                 'Subtotal' => (float) $concepto->getAttribute('Importe'),
                 'Discount' => (float) $concepto->getAttribute('Descuento') ?: null,
                 'Total' => (float) $concepto->getAttribute('Importe') - ((float) $concepto->getAttribute('Descuento') ?: 0),
-                'Taxes' => [], // Assuming taxes are not present in the XML
+                'Taxes' => $taxes,
             ];
         }
-        
+
         $cfdiData = CreateCfdiBillDto::create([
             'Folio' => $dom->getElementsByTagName('Folio')->item(0)->nodeValue,
             'Issuer' => [
@@ -55,8 +64,8 @@ final class CreateSATCFDIService
             'Currency' => $dom->getElementsByTagName('Moneda')->item(0)->nodeValue,
             'Date' => $dom->getElementsByTagName('Fecha')->item(0)->nodeValue,
             'Total' => $dom->getElementsByTagName('Total')->item(0)->nodeValue,
-            'Observations' => null, // Assuming observations are not present in the XML
-            'Items' => $items, // Assuming items are not present in the XML
+            'Observations' => null,
+            'Items' => $items,
         ]);
 
         $result = $this->cfdiRepository->createCfdi($cfdiData);

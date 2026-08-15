@@ -5,17 +5,13 @@ namespace Src\PAC\Infrastructure\Repositories;
 use Src\PAC\Domain\Contracts\PACCfdiContract;
 use Src\PAC\Application\DTOs\Create\CfdiDto as CreateCfdiBillDto;
 use Src\PAC\Application\DTOs\Result\CfdiDTO as CfdiEntity;
-
 use GuzzleHttp\Client;
 use Guzzle\Http\Exception\ClientErrorResponseException;
 use GuzzleHttp\Psr7;
 use GuzzleHttp\Exception\ClientException;
-
 use Exception;
 use Throwable;
-
 use Src\PAC\Infrastructure\Exceptions\CfdiValidationException;
-
 use App\Helpers\LoadEnv;
 
 class PACCfdi implements PACCfdiContract
@@ -49,7 +45,7 @@ class PACCfdi implements PACCfdiContract
     {
         try {
             $body = json_encode($data->toArray());
-            
+
             $response = $this->client->request(
                 'POST',
                 "{$this->facturama_conf['host']}/api-lite/3/cfdis",
@@ -62,22 +58,21 @@ class PACCfdi implements PACCfdiContract
                 ]
             );
             $data = json_decode($response->getBody(), true);
-            
+
             return CfdiEntity::create($data);
         } catch (ClientException $e) {
-
             try {
-               $response = json_decode($e->getResponse()->getBody()->getContents(), true);
-                if(isset($response["ModelState"])) {
+                $response = json_decode($e->getResponse()->getBody()->getContents(), true);
+                if (isset($response["ModelState"])) {
                     throw new CfdiValidationException($response["ModelState"], $response["Message"], Response::HTTP_BAD_REQUEST);
                 }
-                if(isset($response["Message"])) {
-                    throw new Exception( $response["Message"], Response::HTTP_BAD_REQUEST);
+                if (isset($response["Message"])) {
+                    throw new Exception($response["Message"], Response::HTTP_BAD_REQUEST);
                 }
             } catch (Throwable $th) {
                 throw $th;
             }
-            throw new Exception($e->getResponse()->getBody()->getContents() , 1);
+            throw new Exception($e->getResponse()->getBody()->getContents(), 1);
         }
     }
 
@@ -90,10 +85,10 @@ class PACCfdi implements PACCfdiContract
     public function getCfdi($id)
     {
         try {
-            if(!$id){
+            if (!$id) {
                 return null;
             }
-            
+
             $response = $this->client->request(
                 'GET',
                 "{$this->facturama_conf['host']}/api-lite/Cfdis/{$id}",
@@ -108,7 +103,7 @@ class PACCfdi implements PACCfdiContract
             return $data;
         } catch (ClientException $e) {
             $response = $e->getResponse()->getBody()->getContents();
-            throw new Exception($response , 1);
+            throw new Exception($response, 1);
         }
     }
 
@@ -121,7 +116,6 @@ class PACCfdi implements PACCfdiContract
     public function cancelCFDI($id)
     {
         try {
-            
             $response = $this->client->request(
                 'DELETE',
                 "{$this->facturama_conf['host']}/api-lite/cfdis/{$id}",
@@ -136,7 +130,7 @@ class PACCfdi implements PACCfdiContract
             return $data;
         } catch (ClientException $e) {
             $response = $e->getResponse()->getBody()->getContents();
-            throw new Exception($response , 1);
+            throw new Exception($response, 1);
         }
     }
 
@@ -146,10 +140,9 @@ class PACCfdi implements PACCfdiContract
      * @param  string  $serial
      * @return string
      */
-    public function downloadCFDI($type,$id)
+    public function downloadCFDI($type, $id)
     {
         try {
-            
             $response = $this->client->request(
                 'GET',
                 "{$this->facturama_conf['host']}/Cfdi/{$type}/issuedLite/{$id}",
@@ -163,22 +156,18 @@ class PACCfdi implements PACCfdiContract
             $data = json_decode($response->getBody(), true);
             return $data;
         } catch (ClientException $e) {
-            
             $response = json_decode($e->getResponse()->getBody()->getContents(), true);
 
-            if( $response ){
-
-                if(isset($response["ModelState"])) {
+            if ($response) {
+                if (isset($response["ModelState"])) {
                     throw new CfdiValidationException($response["ModelState"], $response["Message"], Response::HTTP_BAD_REQUEST);
                 }
-                if(isset($response["Message"])) {
-                    throw new Exception( $response["Message"], Response::HTTP_BAD_REQUEST);
+                if (isset($response["Message"])) {
+                    throw new Exception($response["Message"], Response::HTTP_BAD_REQUEST);
                 }
-
             }
 
-            throw new Exception( $e->getResponse()->getReasonPhrase(), $e->getResponse()->getStatusCode());
-
+            throw new Exception($e->getResponse()->getReasonPhrase(), $e->getResponse()->getStatusCode());
         }
     }
 }

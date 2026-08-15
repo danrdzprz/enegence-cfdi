@@ -1,4 +1,5 @@
 <?php
+
 namespace Src\PAC\Application\DTOs\CFDI;
 
 final class CfdiDTO
@@ -29,7 +30,6 @@ final class CfdiDTO
         public readonly string $Status,
         public readonly string $OriginalString
     ) {
-       
     }
 
     public static function create(array $data): CfdiEntity
@@ -95,14 +95,12 @@ final class CfdiDTO
 
 class Issuer
 {
-
     public function __construct(
-        public readonly string $FiscalRegime, 
-        public readonly string $Rfc, 
-        public readonly string $TaxName, 
+        public readonly string $FiscalRegime,
+        public readonly string $Rfc,
+        public readonly string $TaxName,
         public readonly string $Phone
-        )
-    {
+    ) {
     }
 
     public static function create(array $data): Issuer
@@ -129,10 +127,10 @@ class Issuer
 class Receiver
 {
     public function __construct(
-        public readonly string $Rfc, 
+        public readonly string $Rfc,
         public readonly string $Name
-    )
-    {}
+    ) {
+    }
 
     public static function create(array $data): Receiver
     {
@@ -153,7 +151,6 @@ class Receiver
 
 class Item
 {
-
     public function __construct(
         public readonly string $ProductCode,
         public readonly ?string $IdentificationNumber,
@@ -205,8 +202,7 @@ class Tax
         public readonly string $Name,
         public readonly float $Rate,
         public readonly string $Type
-    )
-    {
+    ) {
     }
 
     public static function create(array $data): Tax
@@ -234,8 +230,7 @@ class Complement
 {
     public function __construct(
         public readonly TaxStamp $TaxStamp
-        )
-    {
+    ) {
     }
     public static function create(array $data): Complement
     {

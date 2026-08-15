@@ -21,9 +21,11 @@ class CreateCfdiBillDto
         public Items $Items,
         public ?string $LogoUrl = null,
         public ?string $CurrencyExchangeRate = null
-    ) {}
+    ) {
+    }
 
-    public static function create(Array $data) {
+    public static function create(array $data)
+    {
         return new self(
             Folio: $data["Folio"],
             Issuer: $data["Issuer"],
@@ -42,7 +44,8 @@ class CreateCfdiBillDto
         );
     }
 
-    public function toArray(): array{
+    public function toArray(): array
+    {
         return [
             'Folio' => $this->Folio,
             'Issuer' => $this->Issuer,

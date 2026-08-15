@@ -12,6 +12,5 @@ interface PACCfdiContract
 
     public function cancelCFDI(string $id);
 
-    public function downloadCFDI($type,string $id);
-
+    public function downloadCFDI($type, string $id);
 }

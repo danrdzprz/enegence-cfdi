@@ -1,6 +1,5 @@
 <?php
 
-
 namespace App\Console;
 
 require __DIR__ . '../../../vendor/autoload.php';
@@ -119,5 +118,3 @@ try {
     echo $exception->getMessage() . PHP_EOL;
     exit(2);
 }
-
-

@@ -1,4 +1,5 @@
-<?php 
+<?php
+
 namespace Src\PAC\Domain\Entities;
 
 use Src\PAC\Domain\Entities\Item;
@@ -14,7 +15,8 @@ final class Items implements \ArrayAccess, \IteratorAggregate, \Countable
         }
     }
 
-    public static function create(array $data): static {
+    public static function create(array $data): static
+    {
         $items = [];
         foreach ($data as $itemData) {
             $items[] = Item::create($itemData);
@@ -22,7 +24,8 @@ final class Items implements \ArrayAccess, \IteratorAggregate, \Countable
         return new self($items);
     }
 
-    public function toArray(): array {
+    public function toArray(): array
+    {
         $array = [];
         foreach ($this->items as $item) {
             $array[] = $item->toArray();

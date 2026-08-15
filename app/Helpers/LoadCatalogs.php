@@ -4,7 +4,6 @@ namespace App\Helpers;
 
 use Src\PAC\Domain\Contracts\PACCatalogContract;
 
-
 class LoadCatalogs
 {
     private PACCatalogContract $catalogService;

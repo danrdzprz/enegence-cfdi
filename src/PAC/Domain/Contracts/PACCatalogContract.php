@@ -6,11 +6,11 @@ interface PACCatalogContract
 {
     public function catalogsProductsOrServices(string $keyword);
 
-    public function catalogsUnits(string $keyword );//
+    public function catalogsUnits(string $keyword);//
 
-    public function catalogsCurrencies(string $keyword );//
+    public function catalogsCurrencies(string $keyword);//
 
-    public function catalogsPaymentForms( );//
+    public function catalogsPaymentForms();//
 
     public function catalogsPaymentMethods();//
 
@@ -18,7 +18,7 @@ interface PACCatalogContract
 
     public function catalogsCfdiUses();//
 
-    public function catalogsNameIds( );
+    public function catalogsNameIds();
 
     public function catalogsFiscalRegimens();//
 }

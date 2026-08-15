@@ -1,4 +1,4 @@
-<?php 
+<?php
 
 namespace Src\Application\DTOs\Response;
 
@@ -9,5 +9,6 @@ class ValidCFDIResponseDTO
         public string $message = '',
         public array $summary = [],
         public string $xml = ''
-    ) {}
+    ) {
+    }
 }
