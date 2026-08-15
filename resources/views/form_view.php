@@ -25,7 +25,7 @@ $catalogs = $loadCatalogs->loadCatalogs();
 
             <div class="d-flex gap-2">
                 <button type="submit" class="btn btn-primary rounded-pill px-4" id="validate-button">Validar</button>
-                <button class="btn btn-outline-dark rounded-pill px-4">Timbrar</button>
+                <!-- <button class="btn btn-outline-dark rounded-pill px-4">Timbrar</button> -->
             </div>
         </div>
 

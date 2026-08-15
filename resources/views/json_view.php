@@ -13,7 +13,7 @@ $pretty = json_encode($payload ?: ['comprobante' => []], JSON_PRETTY_PRINT | JSO
 
             <div class="d-flex gap-2">
                 <button class="btn btn-primary rounded-pill px-4" id="validate-button" type="button">Validar</button>
-                <button class="btn btn-outline-dark rounded-pill px-4">Timbrar</button>
+                <!-- <button class="btn btn-outline-dark rounded-pill px-4">Timbrar</button> -->
             </div>
         </div>
 
