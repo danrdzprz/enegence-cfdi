@@ -1,25 +1,17 @@
 <?php
 
-require_once __DIR__ . '/../../app/catalog.php';
-require_once __DIR__ . '/../../app/LoadCatalogs.php';
-
 use Src\PAC\Infrastructure\Repositories\PACCatalogRepository;
+use App\Helpers\LoadCatalogs;
 
 $catalogRepository = new PACCatalogRepository();
 
+$loadCatalogs = new LoadCatalogs($catalogRepository);
 
 $values = $validation['data'] ?? [];
 $errors = $validation['errors'] ?? [];
 
-$catalogoTipoDeComprobante = $catalogRepository->catalogsCfdiTypes();
-$catalogoExportacion = cdfiCatalogValues('Exportacion');
-$catalogoFormaPago = $catalogRepository->catalogsPaymentForms();
-$catalogoMetodoPago = $catalogRepository->catalogsPaymentMethods();
-$catalogoRegimenFiscal = $catalogRepository->catalogsFiscalRegimens();
-$catalogoUsoCFDI = $catalogRepository->catalogsCfdiUses();
-$catalogoClaveUnidad = $catalogRepository->catalogsUnits('ZZ');
-$catalogoClaveProdServ = $catalogRepository->catalogsProductsOrServices('83101800');
-$catalogoObjetoImp = cdfiCatalogValues('ObjetoImp');
+
+$catalogs = $loadCatalogs->loadCatalogs();
 
 ?>
 <div class="container py-3">
@@ -98,25 +90,28 @@ $catalogoObjetoImp = cdfiCatalogValues('ObjetoImp');
                 <div class="col-md-2">
                     <label for="comprobante[tipoDeComprobante]" class="form-label fw-semibold">Tipo de comprobante</label>
                     <select name="comprobante[tipoDeComprobante]" class="form-select rounded-pill">
-                        <?= renderCatalogOptions($catalogoTipoDeComprobante, 'I', false) ?>
+                        <?= $loadCatalogs->renderCatalogsAsSelectOptions($catalogs['TipoDeComprobante'], 'I') ?>
                     </select>
                 </div>
                 <div class="col-md-2">
                     <label for="comprobante[exportacion]" class="form-label fw-semibold">Exportación</label>
                     <select name="comprobante[exportacion]" class="form-select rounded-pill">
-                        <?= renderCatalogOptions($catalogoExportacion, '01', false) ?>
+                        <option value="01" selected>01 - No aplica</option>
+                        <option value="02">02 - Bienes de exportación</option>
+                        <option value="03">03 - Servicios de exportación</option>
+                        <option value="04">04 - Otros</option>
                     </select>
                 </div>
                 <div class="col-md-2">
                     <label for="comprobante[formaPago]" class="form-label fw-semibold">Forma de pago</label>
                     <select name="comprobante[formaPago]" class="form-select rounded-pill">
-                        <?= renderCatalogOptions($catalogoFormaPago, '99', false) ?>
+                        <?= $loadCatalogs->renderCatalogsAsSelectOptions($catalogs['FormaPago'], '99') ?>
                     </select>
                 </div>
                 <div class="col-md-2">
                     <label for="comprobante[metodoPago]" class="form-label fw-semibold">Método de pago</label>
                     <select name="comprobante[metodoPago]" class="form-select rounded-pill">
-                        <?= renderCatalogOptions($catalogoMetodoPago, 'PPD', false) ?>
+                        <?= $loadCatalogs->renderCatalogsAsSelectOptions($catalogs['MetodoPago'], 'PPD') ?>
                     </select>
                 </div>
                 <div class="col-md-2">
@@ -126,7 +121,9 @@ $catalogoObjetoImp = cdfiCatalogValues('ObjetoImp');
 
                 <div class="col-md-2">
                     <label for="comprobante[moneda]" class="form-label fw-semibold">Moneda</label>
-                    <input type="text" name="comprobante[moneda]" class="form-control rounded-pill" placeholder="Moneda" value="MXN" />
+                    <select name="comprobante[moneda]" class="form-select rounded-pill">
+                        <?= $loadCatalogs->renderCatalogsAsSelectOptions($catalogs['Moneda'], 'MXN') ?>
+                    </select>
                 </div>
                 <div class="col-md-3">
                     <label for="comprobante[lugarExpedicion]" class="form-label fw-semibold">Lugar de expedición</label>
@@ -158,7 +155,7 @@ $catalogoObjetoImp = cdfiCatalogValues('ObjetoImp');
                 <div class="col-md-4">
                     <label for="emisor[regimenFiscal]" class="form-label fw-semibold">Régimen fiscal</label>
                     <select name="emisor[regimenFiscal]" class="form-select rounded-pill">
-                        <?= renderCatalogOptions($catalogoRegimenFiscal, '601', false) ?>
+                        <?= $loadCatalogs->renderCatalogsAsSelectOptions($catalogs['RegimenFiscal'], '601') ?>
                     </select>
                 </div>
             </div>
@@ -179,7 +176,7 @@ $catalogoObjetoImp = cdfiCatalogValues('ObjetoImp');
                 <div class="col-md-2">
                     <label for="receptor[regimenFiscalReceptor]" class="form-label fw-semibold">Régimen fiscal</label>
                     <select name="receptor[regimenFiscalReceptor]" class="form-select rounded-pill">
-                        <?= renderCatalogOptions($catalogoRegimenFiscal, '603', false) ?>
+                        <?= $loadCatalogs->renderCatalogsAsSelectOptions($catalogs['RegimenFiscal'], '603') ?>
                     </select>
                 </div>
                 <div class="col-md-2">
@@ -190,7 +187,7 @@ $catalogoObjetoImp = cdfiCatalogValues('ObjetoImp');
                 <div class="col-md-3">
                     <label for="receptor[usoCFDI]" class="form-label fw-semibold">Uso CFDI</label>
                     <select name="receptor[usoCFDI]" class="form-select rounded-pill">
-                        <?= renderCatalogOptions($catalogoUsoCFDI, 'G01', false) ?>
+                        <?= $loadCatalogs->renderCatalogsAsSelectOptions($catalogs['UsoCFDI'], 'G01') ?>
                     </select>
                 </div>
             </div>
@@ -215,7 +212,7 @@ $catalogoObjetoImp = cdfiCatalogValues('ObjetoImp');
                             <div class="col-md-2">
                                 <label for="conceptos[0][claveUnidad]" class="form-label fw-semibold">Clave unidad</label>
                                 <select data-field="claveUnidad" class="form-select rounded-pill">
-                                    <?= renderCatalogOptions($catalogoClaveUnidad, 'ZZ', false) ?>
+                                    <?= $loadCatalogs->renderKeyUnitsAsSelectOptions($catalogs['ClaveUnidad'], 'ZZ') ?>
                                 </select>
                             </div>
                             <div class="col-md-3">
@@ -229,7 +226,7 @@ $catalogoObjetoImp = cdfiCatalogValues('ObjetoImp');
                             <div class="col-md-3">
                                 <label for="conceptos[0][claveProdServ]" class="form-label fw-semibold">Clave prod/serv</label>
                                 <select data-field="claveProdServ" class="form-select rounded-pill">
-                                    <?= renderCatalogOptions($catalogoClaveProdServ, '83101800', false) ?>
+                                    <?= $loadCatalogs->renderCatalogsAsSelectOptions($catalogs['ClaveProdServ'], '83101800') ?>
                                 </select>
                             </div>
 
@@ -241,7 +238,14 @@ $catalogoObjetoImp = cdfiCatalogValues('ObjetoImp');
                             <div class="col-md-2">
                                 <label for="conceptos[0][objetoImp]" class="form-label fw-semibold">Objeto Imp</label>
                                 <select data-field="objetoImp" class="form-select rounded-pill">
-                                    <?= renderCatalogOptions($catalogoObjetoImp, '02', false) ?>
+                                    <option value="01">01 - No objeto de impuesto</option>
+                                    <option value="02" selected>02 - Si objeto de impuesto</option>
+                                    <option value="03">03 - SI OBJETO DEL IMPUESTO Y NO OBLIGADO AL DESGLOSE</option>
+                                    <option value="04">04 - SI OBJETO DEL IMPUESTO Y NO CAUSA IMPUESTO</option>
+                                    <option value="05">05 - SI OBJETO DEL IMPUESTO, IVA CRÉDITO </option>
+                                    <option value="06">06 - SÍ OBJETO DEL IVA, NO TRASLADO IVA</option>
+                                    <option value="07">07 - NO TRASLADO DEL IVA, SI DESGLOSE IEPS</option>
+                                    <option value="08">08 - NO TRASLADO DEL IVA, NO DESGLOSE IEPS</option>
                                 </select>
                             </div>
                             <div class="col-md-2">
@@ -266,7 +270,7 @@ $catalogoObjetoImp = cdfiCatalogValues('ObjetoImp');
                             </div>
                             <div class="col-md-2">
                                 <select data-field="claveUnidad" class="form-select rounded-pill">
-                                    <?= renderCatalogOptions($catalogoClaveUnidad, 'ZZ', false) ?>
+                                    <?= $loadCatalogs->renderKeyUnitsAsSelectOptions($catalogs['ClaveUnidad'], 'ZZ') ?>
                                 </select>
                             </div>
                             <div class="col-md-3">
@@ -277,7 +281,7 @@ $catalogoObjetoImp = cdfiCatalogValues('ObjetoImp');
                             </div>
                             <div class="col-md-3">
                                 <select data-field="claveProdServ" class="form-select rounded-pill">
-                                    <?= renderCatalogOptions($catalogoClaveProdServ, '83101800', false) ?>
+                                    <?= $loadCatalogs->renderCatalogsAsSelectOptions($catalogs['ClaveProdServ'], '83101800') ?>
                                 </select>
                             </div>
 
@@ -287,7 +291,14 @@ $catalogoObjetoImp = cdfiCatalogValues('ObjetoImp');
                             </div>
                             <div class="col-md-2">
                                 <select data-field="objetoImp" class="form-select rounded-pill">
-                                    <?= renderCatalogOptions($catalogoObjetoImp, '02', false) ?>
+                                    <option value="01">01</option>
+                                    <option value="02" selected>02</option>
+                                    <option value="03">03</option>
+                                    <option value="04">04</option>
+                                    <option value="05">05</option>
+                                    <option value="06">06</option>
+                                    <option value="07">07</option>
+                                    <option value="08">08</option>
                                 </select>
                             </div>
                             <div class="col-md-2">

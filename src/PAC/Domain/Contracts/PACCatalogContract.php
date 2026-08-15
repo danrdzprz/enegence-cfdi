@@ -18,5 +18,7 @@ interface PACCatalogContract
 
     public function catalogsCfdiUses();//
 
+    public function catalogsNameIds( );
+
     public function catalogsFiscalRegimens();//
 }

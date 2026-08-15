@@ -126,6 +126,28 @@ class PACCatalogRepository implements PACCatalogContract
     }
 
     /**
+     * Catalogo NameIds
+     *
+     * @param  string  $serial
+     * @return string
+     */
+    public function catalogsNameIds()
+    {
+        $response = $this->client->request(
+            'GET',
+            "{$this->facturama_conf['host']}/Catalogs/NameIds",
+            [
+                'headers' => [
+                    'Content-Type' => 'application/json',
+                    'Authorization' => 'Basic' . ' ' . $this->token,
+                ]
+            ]
+        );
+        $data = json_decode($response->getBody(), true);
+        return $data;
+    }
+
+    /**
      * Catalogo metodos de pago
      *
      * @param  string  $serial
