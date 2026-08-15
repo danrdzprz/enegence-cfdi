@@ -57,22 +57,28 @@ $catalogs = $loadCatalogs->loadCatalogs();
                     <div class="d-flex flex-row">
                         <p class="me-2"><strong>Conceptos</strong></p>
                     </div>
+
+                    <div class="table-responsive" style="max-height: 500px; overflow-y: auto;">
+
+                        <table class="table table-sm table-bordered custom-success-table">
+                            <thead>
+                                <tr>
+                                    <th>Descripción</th>
+                                    <th>Cantidad</th>
+                                    <th>Valor Unitario</th>
+                                    <th>Importe</th>
+                                    <th>Base Impuestos</th>
+                                    <th>IVA</th>
+                                    <th>Total</th>
+                                </tr>
+                            </thead>
+                            <tbody id="success-conceptos">
+                            </tbody>
+                        </table>
+
+                    </div>
                 
-                    <table class="table table-sm table-bordered custom-success-table">
-                        <thead>
-                            <tr>
-                                <th>Descripción</th>
-                                <th>Cantidad</th>
-                                <th>Valor Unitario</th>
-                                <th>Importe</th>
-                                <th>Base Impuestos</th>
-                                <th>IVA</th>
-                                <th>Total</th>
-                            </tr>
-                        </thead>
-                        <tbody id="success-conceptos">
-                        </tbody>
-                    </table>
+                    
 
                     
                 </div>
