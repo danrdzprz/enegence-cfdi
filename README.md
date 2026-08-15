@@ -45,6 +45,7 @@ $ ./vendor/bin/phpcs
 * Clonar repositorio
 * Dentro de la carpeta raíz entrar a app/console
 * Ejecutar php validate.php
+* Genera el XML en el directorio app/Xmls
 
 ## URL de temporal del proyecto
-https://test.devone.dpdns.org
+https://cfdi.devone.dpdns.org
