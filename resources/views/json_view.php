@@ -93,7 +93,7 @@ $pretty = json_encode($payload ?: ['comprobante' => []], JSON_PRETTY_PRINT | JSO
 <script>
     (() => {
 
-        document.getElementById('validate-button').addEventListener('click', () => {
+        document.getElementById('validate-button').addEventListener('click', async () => {
 
             clearErrorMessages();
             clearSuccessMessages();
@@ -106,7 +106,10 @@ $pretty = json_encode($payload ?: ['comprobante' => []], JSON_PRETTY_PRINT | JSO
                 setErrorMessages(['Invalid JSON format.']);
                 return;
             }
-            verify(payload);
+            //disabled button 
+            document.getElementById('validate-button').disabled = true;
+
+            await verify(payload);
         });
 
         const verify = async (payload) => {
@@ -136,6 +139,9 @@ $pretty = json_encode($payload ?: ['comprobante' => []], JSON_PRETTY_PRINT | JSO
                 
             } catch (error) {
                 console.error('Error during verification:', error);
+            } finally {
+                // enable button
+                document.getElementById('validate-button').disabled = false;
             }
         };
 
