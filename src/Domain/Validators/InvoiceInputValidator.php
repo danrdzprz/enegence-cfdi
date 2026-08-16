@@ -78,6 +78,13 @@ class InvoiceInputValidator
             'iva',
         ];
 
+        $mandatory_numeric_fields = [
+            'comprobante.tipoCambio',
+            'conceptos.*.cantidad',
+            'conceptos.*.valorUnitario',
+            'conceptos.*.iva',
+        ]; 
+
         foreach ($required as $field) {
             $keys = explode('.', $field);
             $value = $data;
@@ -99,6 +106,36 @@ class InvoiceInputValidator
                 if (!isset($concepto[$field]) || $this->isBlank((string) $concepto[$field])) {
                     $errors["conceptos.{$index}.{$field}"][] = [
                         'message' => "El campo conceptos[{$index}].{$field} es obligatorio.",
+                    ];
+                }
+            }
+        }
+
+        foreach ($mandatory_numeric_fields as $field) {
+            if (strpos($field, 'conceptos.*') !== false) {
+                foreach ($data['conceptos'] ?? [] as $index => $concepto) {
+                    $subField = str_replace('conceptos.*.', '', $field);
+                    if (isset($concepto[$subField]) && !is_numeric($concepto[$subField])) {
+                        $errors["conceptos.{$index}.{$subField}"][] = [
+                            'message' => "El campo conceptos[{$index}].{$subField} debe ser numérico.",
+                        ];
+                    }
+                }
+            } else {
+                $keys = explode('.', $field);
+                $value = $data;
+
+                foreach ($keys as $key) {
+                    if (is_array($value) && array_key_exists($key, $value)) {
+                        $value = $value[$key];
+                    } else {
+                        continue 2; // Skip to the next field if not found
+                    }
+                }
+
+                if (!is_numeric($value)) {
+                    $errors[$field][] = [
+                        'message' => "El campo {$field} debe ser numérico.",
                     ];
                 }
             }
