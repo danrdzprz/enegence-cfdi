@@ -19,10 +19,10 @@ readonly class ConceptoDTO
     public static function fromArray(array $data): self
     {
         return new self(
-            cantidad: (float) $data['cantidad'],
+            cantidad: (string) $data['cantidad'],
             claveUnidad: $data['claveUnidad'],
             unidad: $data['unidad'],
-            valorUnitario: (float) $data['valorUnitario'],
+            valorUnitario: (string) $data['valorUnitario'],
             claveProdServ: $data['claveProdServ'],
             descripcion: $data['descripcion'],
             objetoImp: $data['objetoImp'],
