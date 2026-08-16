@@ -28,7 +28,7 @@ class CfdiXmlBuilderUseCase
 
         // 1. Elemento Raíz: cfdi:Comprobante
         $comprobanteNode = $dom->createElementNS(
-            'http://www.sat.gob.mx/cfd/4',
+            self::NS_CFDI,
             'cfdi:Comprobante'
         );
         $comprobanteNode->setAttributeNS(

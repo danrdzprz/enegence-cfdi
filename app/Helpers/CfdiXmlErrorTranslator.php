@@ -213,6 +213,21 @@ class CfdiXmlErrorTranslator
 
         if (
             preg_match(
+                "/Element '([^']+)',\s*attribute '([^']+)':\s*The value '' does not match the fixed value constraint '([^']+)'/i",
+                $error,
+                $matches
+            )
+        ) {
+            $field = $this->buildFieldName($matches[1], $matches[2]);
+
+            return [$field => [sprintf(
+                "El valor no puede estar vacío. Debe ser '%s'.",
+                $matches[3]
+            )]];
+        }
+
+        if (
+            preg_match(
                 "/The value '([^']+)' does not match the fixed value constraint '([^']+)'/i",
                 $error,
                 $matches
@@ -244,6 +259,21 @@ class CfdiXmlErrorTranslator
             )]];
         }
 
+        if (
+            preg_match(
+                "/Element '([^']+)',\s*attribute '([^']+)': \[facet 'length'\]\s*The value '' has a length of '0'; this differs from the allowed length of '(\d+)'/i",
+                $error,
+                $matches
+            )
+        ) {
+            $field = $this->buildFieldName($matches[1], $matches[2]);
+
+            return [$field => [sprintf(
+                "El valor no puede estar vacío. Debe tener exactamente %s caracteres.",
+                $matches[3]
+            )]];
+        }
+
         // Longitud mínima
         if (
             preg_match(
@@ -259,6 +289,21 @@ class CfdiXmlErrorTranslator
                 $matches[3],
                 $matches[4],
                 $matches[5]
+            )]];
+        }
+
+        if (
+            preg_match(
+                "/Element '([^']+)',\s*attribute '([^']+)': \[facet 'minLength'\]\s*The value '' has a length of '0'; this underruns the allowed minimum length of '(\d+)'/i",
+                $error,
+                $matches
+            )
+        ) {
+            $field = $this->buildFieldName($matches[1], $matches[2]);
+
+            return [$field => [sprintf(
+                "El valor no puede estar vacío. Debe tener al menos %s caracteres.",
+                $matches[3]
             )]];
         }
 
@@ -313,6 +358,18 @@ class CfdiXmlErrorTranslator
 
         if (
             preg_match(
+                "/Element '([^']+)',\s*attribute '([^']+)': \[facet 'pattern'\]\s*The value '' is not accepted by the pattern/i",
+                $error,
+                $matches
+            )
+        ) {
+            $field = $this->buildFieldName($matches[1], $matches[2]);
+
+            return [$field => ['El valor no puede estar vacío y no cumple con el formato requerido.']];
+        }
+
+        if (
+            preg_match(
                 "/The value '([^']+)' is not accepted by the pattern/i",
                 $error,
                 $matches
@@ -341,6 +398,18 @@ class CfdiXmlErrorTranslator
                 $matches[1]
             )]];
         }
+
+        if (
+            preg_match(
+                "/Element '([^']+)',\s*attribute '([^']+)': \[facet 'enumeration'\]\s*The value '' is not an element of the set/i",
+                $error,
+                $matches
+            )
+        ) {
+            $field = $this->buildFieldName($matches[1], $matches[2]);
+
+            return [$field => ['El valor no puede estar vacío. Debe seleccionar una opción válida del catálogo.']];
+        }
         // var_dump($error);
         // Tipo de dato incorrecto
         if (
@@ -352,6 +421,49 @@ class CfdiXmlErrorTranslator
             $field = $field ?? 'xml';
 
             return [$field => ['El valor proporcionado no tiene el tipo de dato esperado.']];
+        }
+
+        if (
+            preg_match(
+                "/Element '([^']+)',\s*attribute '([^']+)':\s*'' is not a valid value of the local atomic type/i",
+                $error,
+                $matches
+            )
+        ) {
+            $field = $this->buildFieldName($matches[1], $matches[2]);
+
+            return [$field => ['El valor no puede estar vacío y no tiene el tipo de dato esperado.']];
+        }
+
+        // Elemento hijo requerido faltante
+        if (
+            preg_match(
+                "/Element '([^']+)': Missing child element\(s\)\. Expected is \( \{[^}]+\}([^\)]+) \)/i",
+                $error,
+                $matches
+            )
+        ) {
+            $field = $this->buildFieldName($matches[1]);
+
+            return [$field => [sprintf(
+                "Falta el elemento requerido '%s'.",
+                trim($this->cleanElementName($matches[2]))
+            )]];
+        }
+
+        if (
+            preg_match(
+                "/Element '([^']+)': Missing child element\(s\)\. Expected is \( \{[^}]+\}([^\)]+) \)/i",
+                $error,
+                $matches
+            )
+        ) {
+            $field = $this->buildFieldName($matches[1]);
+
+            return [$field => [sprintf(
+                "Falta el elemento requerido '%s'.",
+                trim($matches[2])
+            )]];
         }
 
         // XML mal formado
