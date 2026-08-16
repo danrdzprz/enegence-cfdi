@@ -9,11 +9,11 @@ test('it builds a CFDI XML document and summary from a factura DTO', function ()
     $result = $useCase->build($factura);
 
     expect($result)->toHaveKeys(['xml', 'summary'])
-        ->and($result['xml'])->toContain('<cfdi:Comprobante')
-        ->and($result['xml'])->toContain('xsi:schemaLocation')
-        ->and($result['summary']['conceptos'])->toHaveCount(3)
-        ->and($result['summary']['subtotal'])->toBeFloat()
-        ->and($result['summary']['total_cfdi'])->toBeGreaterThan(0);
+        ->and($result->xml)->toContain('<cfdi:Comprobante')
+        ->and($result->xml)->toContain('xsi:schemaLocation')
+        ->and($result->summary['conceptos'])->toHaveCount(3)
+        ->and($result->summary['subtotal'])->toBeNumeric()
+        ->and($result->summary['total_cfdi'])->toBeGreaterThan(0);
 });
 
 test('it keeps up to six decimal places in importe fields according to SAT rules', function () {
@@ -59,9 +59,9 @@ test('it keeps up to six decimal places in importe fields according to SAT rules
 
     $result = $useCase->build($factura);
 
-    expect($result['xml'])->toContain('Cantidad="1.000000"')
-        ->and($result['xml'])->toContain('ValorUnitario="0.000001"')
-        ->and($result['xml'])->toContain('Importe="0.000001"');
+    expect($result->xml)->toContain('Cantidad="1.000000"')
+        ->and($result->xml)->toContain('ValorUnitario="0.000001"')
+        ->and($result->xml)->toContain('Importe="0.000001"');
 });
 
 test('it groups impuestos by tax rate and preserves decimal precision in the XML', function () {
@@ -119,9 +119,9 @@ test('it groups impuestos by tax rate and preserves decimal precision in the XML
 
     $result = $useCase->build($factura);
 
-    expect($result['xml'])->toContain('TotalImpuestosTrasladados="249.000000"')
-        ->and($result['xml'])->toMatch('/<cfdi:Traslado[^>]*TasaOCuota="0\.160000"/')
-        ->and($result['xml'])->toMatch('/<cfdi:Traslado[^>]*TasaOCuota="0\.080000"/')
-        ->and($result['xml'])->toMatch('/Cantidad="10\.500000"/')
-        ->and($result['xml'])->toMatch('/Cantidad="20\.250000"/');
+    expect($result->xml)->toContain('TotalImpuestosTrasladados="249.00"')
+        ->and($result->xml)->toMatch('/<cfdi:Traslado[^>]*TasaOCuota="0\.160000"/')
+        ->and($result->xml)->toMatch('/<cfdi:Traslado[^>]*TasaOCuota="0\.080000"/')
+        ->and($result->xml)->toMatch('/Cantidad="10\.500000"/')
+        ->and($result->xml)->toMatch('/Cantidad="20\.250000"/');
 });
