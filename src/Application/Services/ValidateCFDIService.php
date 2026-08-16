@@ -37,9 +37,9 @@ final class ValidateCFDIService
 
         $cfdiBuildResult = $this->cfdiXmlBuilderUseCase->build($facturaDTO);
 
-        $validationResult = $this->validateXMLUsingXSDUseCase->validate($cfdiBuildResult['xml'], $xsdPath);
+        $validationResult = $this->validateXMLUsingXSDUseCase->validate($cfdiBuildResult->xml, $xsdPath);
 
-        $validationResult['summary'] = $cfdiBuildResult['summary'];
+        $validationResult['summary'] = $cfdiBuildResult->summary;
 
         return $validationResult;
     }

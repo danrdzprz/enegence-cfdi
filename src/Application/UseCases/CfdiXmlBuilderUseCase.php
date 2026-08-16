@@ -2,216 +2,223 @@
 
 namespace Src\Application\UseCases;
 
-use Src\Application\DTOs\Factura\FacturaDto;
-use Src\Application\DTOs\Factura\ConceptoDto;
+use Src\Application\DTOs\Factura\FacturaDTO;
+use Src\Application\DTOs\Factura\ConceptoDTO;
+use Src\Application\DTOs\Response\CfdiResultDTO;
 use DOMDocument;
 use DOMElement;
 use Src\Application\UseCases\Cfdi\CfdiFaker;
+use RoundingMode;
 
 class CfdiXmlBuilderUseCase
 {
     private const DECIMAL_PRECISION = 6;
-    private DOMDocument $xml;
-    private DOMElement $comprobanteNode;
-    private int $maxCurrencyDecimals;
+    private const NS_CFDI = 'http://www.sat.gob.mx/cfd/4';
 
-    private CfdiFaker $cfdiFaker;
+    public function __construct(
+        private int $maxCurrencyDecimals = 2,
+    ) {}
 
-    public function __construct(int $maxCurrencyDecimals = 2)
+    public function build(FacturaDTO $factura): CfdiResultDTO
     {
-        $this->xml = new DOMDocument('1.0', 'UTF-8');
-        $this->xml->formatOutput = true;
-        $this->maxCurrencyDecimals = $maxCurrencyDecimals;
+        $faker = new CfdiFaker();
 
-        $this->cfdiFaker = new CfdiFaker();
-    }
+        $dom = new DOMDocument('1.0', 'UTF-8');
+        $dom->formatOutput = true;
 
-    public function build(FacturaDto $factura): array
-    {
-        // 1. Cálculos de importes e IVA
-        $subTotal = "0.0";
-        $totalIva = "0.0";
-
-        foreach ($factura->conceptos as $concepto) {
-            $importeConcepto = bcmul($concepto->cantidad, $concepto->valorUnitario, self::DECIMAL_PRECISION);
-            $subTotal = bcadd($subTotal, $importeConcepto, self::DECIMAL_PRECISION);
-            $totalIva = bcadd($totalIva, bcmul($importeConcepto, $concepto->iva, self::DECIMAL_PRECISION), self::DECIMAL_PRECISION);
-        }
-
-        $total = bcadd($subTotal, $totalIva, self::DECIMAL_PRECISION);
-
-        // 2. Nodo Raíz: cfdi:Comprobante
-        $this->comprobanteNode = $this->xml->createElementNS(
+        // 1. Elemento Raíz: cfdi:Comprobante
+        $comprobanteNode = $dom->createElementNS(
             'http://www.sat.gob.mx/cfd/4',
             'cfdi:Comprobante'
         );
-        $this->xml->appendChild($this->comprobanteNode);
-
-        // Namespaces adicionales
-        $this->comprobanteNode->setAttributeNS(
+        $comprobanteNode->setAttributeNS(
             'http://www.w3.org/2000/xmlns/',
             'xmlns:xsi',
             'http://www.w3.org/2001/XMLSchema-instance'
         );
-        $this->comprobanteNode->setAttribute(
+        $comprobanteNode->setAttributeNS(
+            'http://www.w3.org/2001/XMLSchema-instance',
             'xsi:schemaLocation',
             'http://www.sat.gob.mx/cfd/4 http://www.sat.gob.mx/sitio_internet/cfd/4/cfdv40.xsd'
         );
 
         // NoCertificado → número de serie de tu CSD.
-        $noCertificado = $this->cfdiFaker->generateFakeCertificateNumber();
+        $noCertificado = $faker->generateFakeCertificateNumber();
         // Certificado → certificado público .cer, convertido a Base64.
-        $certificado = $this->cfdiFaker->generateFakeCertificate();
+        $certificado = $faker->generateFakeCertificate();
         // Sello → firma de la cadena original utilizando tu .key y contraseña.
-        $sello = $this->cfdiFaker->generateFakeSeal();
+        $sello = $faker->generateFakeSeal();
         // Atributos de Comprobante
-        $this->setAttributes($this->comprobanteNode, [
-            'Version'           => $factura->comprobante->version,
-            'Serie'             => $factura->comprobante->serie,
-            'Folio'             => $factura->comprobante->folio,
-            'Fecha'             => date('Y-m-d\TH:i:s'),
-            'FormaPago'         => $factura->comprobante->formaPago,
-            'SubTotal'          => $this->roundAmount($subTotal),
-            'Moneda'            => $factura->comprobante->moneda,
-            'TipoCambio'        => $factura->comprobante->tipoCambio,
-            'Total'             => $this->roundAmount($total),
-            'TipoDeComprobante' => $factura->comprobante->tipoDeComprobante,
-            'MetodoPago'        => $factura->comprobante->metodoPago,
-            'LugarExpedicion'   => $factura->comprobante->lugarExpedicion,
-            'Exportacion'       => $factura->comprobante->exportacion,
-            'Sello'             => $sello,
-            'NoCertificado'     => $noCertificado,
-            'Certificado'       => $certificado,
-        ]);
+        $c = $factura->comprobante;
+        $comprobanteNode->setAttribute('Version', $c->version);
+        $comprobanteNode->setAttribute('Serie', $c->serie);
+        $comprobanteNode->setAttribute('Folio', $c->folio);
+        $comprobanteNode->setAttribute('Fecha', date('Y-m-d\TH:i:s'));
+        $comprobanteNode->setAttribute('FormaPago', $c->formaPago);
+        $comprobanteNode->setAttribute('Moneda', $c->moneda);
+        $comprobanteNode->setAttribute('TipoCambio', $c->tipoCambio);
+        $comprobanteNode->setAttribute('TipoDeComprobante', $c->tipoDeComprobante);
+        $comprobanteNode->setAttribute('MetodoPago', $c->metodoPago);
+        $comprobanteNode->setAttribute('LugarExpedicion', $c->lugarExpedicion);
+        $comprobanteNode->setAttribute('Exportacion', $c->exportacion);
+        $comprobanteNode->setAttribute('Sello', $sello);
+        $comprobanteNode->setAttribute('NoCertificado', $noCertificado);
+        $comprobanteNode->setAttribute('Certificado', $certificado);
 
-        // 3. Nodo Emisor
-        $emisorNode = $this->xml->createElement('cfdi:Emisor');
-        $this->setAttributes($emisorNode, [
-            'Rfc'           => $factura->emisor->rfc,
-            'Nombre'        => $factura->emisor->nombre,
-            'RegimenFiscal' => $factura->emisor->regimenFiscal,
-        ]);
-        $this->comprobanteNode->appendChild($emisorNode);
+        $dom->appendChild($comprobanteNode);
 
-        // 4. Nodo Receptor
-        $receptorNode = $this->xml->createElement('cfdi:Receptor');
-        $this->setAttributes($receptorNode, [
-            'Rfc'                     => $factura->receptor->rfc,
-            'Nombre'                  => $factura->receptor->nombre,
-            'DomicilioFiscalReceptor' => $factura->receptor->domicilioFiscalReceptor,
-            'RegimenFiscalReceptor'   => $factura->receptor->regimenFiscalReceptor,
-            'UsoCFDI'                 => $factura->receptor->usoCFDI,
-        ]);
-        $this->comprobanteNode->appendChild($receptorNode);
-
-        // 5. Nodo Conceptos
-        $conceptosNode = $this->xml->createElement('cfdi:Conceptos');
-
-        foreach ($factura->conceptos as $concepto) {
-            $conceptosNode->appendChild($this->buildConceptoNode($concepto));
-        }
-        $this->comprobanteNode->appendChild($conceptosNode);
-
-        // 6. Nodo Impuestos Globales (Traslados)
-        if (bccomp($totalIva, '0.0', self::DECIMAL_PRECISION) > 0) {
-            $impuestosGlobalNode = $this->xml->createElement('cfdi:Impuestos');
-            $impuestosGlobalNode->setAttribute('TotalImpuestosTrasladados', $this->roundAmount($totalIva));
-
-            $trasladosGlobalNode = $this->xml->createElement('cfdi:Traslados');
-            $trasladoGlobalNode = $this->xml->createElement('cfdi:Traslado');
-
-            $this->setAttributes($trasladoGlobalNode, [
-                'Base'       => $this->roundAmount($subTotal),
-                'Impuesto'   => '002', // 002 = IVA
-                'TipoFactor' => 'Tasa',
-                'TasaOCuota' => $concepto->iva,
-                'Importe'    => $this->roundAmount($totalIva),
-            ]);
-
-            $trasladosGlobalNode->appendChild($trasladoGlobalNode);
-            $impuestosGlobalNode->appendChild($trasladosGlobalNode);
-            $this->comprobanteNode->appendChild($impuestosGlobalNode);
-        }
-
+        $subTotalAcumulado = '0.000000';
+        $trasladosAgrupados = [];
         $conceptosSummary = [];
+
+        // 2. Nodo cfdi:Emisor
+        $emisorNode = $dom->createElementNS(self::NS_CFDI, 'cfdi:Emisor');
+        $emisorNode->setAttribute('Rfc', $factura->emisor->rfc);
+        $emisorNode->setAttribute('Nombre', $factura->emisor->nombre);
+        $emisorNode->setAttribute('RegimenFiscal', $factura->emisor->regimenFiscal);
+        $comprobanteNode->appendChild($emisorNode);
+
+        // 3. Nodo cfdi:Receptor
+        $receptorNode = $dom->createElementNS(self::NS_CFDI, 'cfdi:Receptor');
+        $receptorNode->setAttribute('Rfc', $factura->receptor->rfc);
+        $receptorNode->setAttribute('Nombre', $factura->receptor->nombre);
+        $receptorNode->setAttribute('DomicilioFiscalReceptor', $factura->receptor->domicilioFiscalReceptor);
+        $receptorNode->setAttribute('RegimenFiscalReceptor', $factura->receptor->regimenFiscalReceptor);
+        $receptorNode->setAttribute('UsoCFDI', $factura->receptor->usoCFDI);
+        $comprobanteNode->appendChild($receptorNode);
+
+        // 4. Nodo cfdi:Conceptos
+        $conceptosNode = $dom->createElementNS(self::NS_CFDI, 'cfdi:Conceptos');
+
         foreach ($factura->conceptos as $concepto) {
+            $conceptoNode = $dom->createElementNS(self::NS_CFDI, 'cfdi:Concepto');
+
             $importeConcepto = bcmul($concepto->cantidad, $concepto->valorUnitario, self::DECIMAL_PRECISION);
-            $ivaConcepto = bcmul($importeConcepto, $concepto->iva ?? '0.0', self::DECIMAL_PRECISION);
-            $totalConcepto = bcadd($importeConcepto, $ivaConcepto, self::DECIMAL_PRECISION);
+            $subTotalAcumulado = bcadd($subTotalAcumulado, $importeConcepto, self::DECIMAL_PRECISION);
+
+            $conceptoNode->setAttribute('ClaveProdServ', $concepto->claveProdServ);
+            $conceptoNode->setAttribute('Cantidad', $concepto->cantidad);
+            $conceptoNode->setAttribute('ClaveUnidad', $concepto->claveUnidad);
+            $conceptoNode->setAttribute('Unidad', $concepto->unidad);
+            $conceptoNode->setAttribute('Descripcion', $concepto->descripcion);
+            $conceptoNode->setAttribute('ValorUnitario', $concepto->valorUnitario);
+            $conceptoNode->setAttribute('Importe', $importeConcepto);
+            $conceptoNode->setAttribute('ObjetoImp', $concepto->objetoImp);
+
+            $baseImpuestosConcepto = '0.000000';
+            $ivaConcepto = '0.000000';
+
+            if ($concepto->objetoImp === '02' && bccomp($concepto->iva, '0', self::DECIMAL_PRECISION) > 0) {
+                $impuestosConceptoNode = $dom->createElementNS(self::NS_CFDI, 'cfdi:Impuestos');
+                $trasladosConceptoNode = $dom->createElementNS(self::NS_CFDI, 'cfdi:Traslados');
+                $trasladoConceptoNode = $dom->createElementNS(self::NS_CFDI, 'cfdi:Traslado');
+
+                $baseImpuestosConcepto = $importeConcepto;
+                $ivaConcepto = bcmul($importeConcepto, $concepto->iva, self::DECIMAL_PRECISION);
+
+                $impuesto = '002';
+                $tipoFactor = 'Tasa';
+                $tasaOCuota = bcround($concepto->iva, 6, RoundingMode::HalfAwayFromZero);
+
+                $trasladoConceptoNode->setAttribute('Base', $baseImpuestosConcepto);
+                $trasladoConceptoNode->setAttribute('Impuesto', $impuesto);
+                $trasladoConceptoNode->setAttribute('TipoFactor', $tipoFactor);
+                $trasladoConceptoNode->setAttribute('TasaOCuota', $tasaOCuota);
+                $trasladoConceptoNode->setAttribute('Importe', $ivaConcepto);
+
+                $trasladosConceptoNode->appendChild($trasladoConceptoNode);
+                $impuestosConceptoNode->appendChild($trasladosConceptoNode);
+                $conceptoNode->appendChild($impuestosConceptoNode);
+
+                // Acumulación para el resumen global de impuestos
+                $key = "{$impuesto}|{$tipoFactor}|{$tasaOCuota}";
+                if (!isset($trasladosAgrupados[$key])) {
+                    $trasladosAgrupados[$key] = [
+                        'Impuesto' => $impuesto,
+                        'TipoFactor' => $tipoFactor,
+                        'TasaOCuota' => $tasaOCuota,
+                        'Base' => '0.000000',
+                        'Importe' => '0.000000',
+                    ];
+                }
+
+                $trasladosAgrupados[$key]['Base'] = bcadd($trasladosAgrupados[$key]['Base'], $baseImpuestosConcepto, self::DECIMAL_PRECISION);
+                $trasladosAgrupados[$key]['Importe'] = bcadd($trasladosAgrupados[$key]['Importe'], $ivaConcepto, self::DECIMAL_PRECISION);
+            }
+
+            $conceptosNode->appendChild($conceptoNode);
+
+            // Redondeo final para el resumen visual por concepto
+            $importeConceptoRedondeado = bcround($importeConcepto, $this->maxCurrencyDecimals, RoundingMode::HalfAwayFromZero);
+            $baseImpuestosRedondeada = bcround($baseImpuestosConcepto, $this->maxCurrencyDecimals, RoundingMode::HalfAwayFromZero);
+            $ivaConceptoRedondeado = bcround($ivaConcepto, $this->maxCurrencyDecimals, RoundingMode::HalfAwayFromZero);
+            $totalConceptoRedondeado = bcadd($importeConceptoRedondeado, $ivaConceptoRedondeado, $this->maxCurrencyDecimals);
 
             $conceptosSummary[] = [
                 'descripcion' => $concepto->descripcion,
                 'cantidad' => $concepto->cantidad,
-                'valor_unitario' => $this->roundAmount($concepto->valorUnitario),
-                'importe' => $this->roundAmount($importeConcepto),
-                'base_impuestos' => $this->roundAmount($importeConcepto),
-                'iva' => $this->roundAmount($ivaConcepto),
-                'total' => $this->roundAmount($totalConcepto),
+                'valor_unitario' => bcround($concepto->valorUnitario, $this->maxCurrencyDecimals, RoundingMode::HalfAwayFromZero),
+                'importe' => $importeConceptoRedondeado,
+                'base_impuestos' => $baseImpuestosRedondeada,
+                'iva' => $ivaConceptoRedondeado,
+                'total' => $totalConceptoRedondeado,
             ];
         }
 
-        return [
-            'xml' => $this->xml->saveXML(),
-            'summary' => [
-                'conceptos' => $conceptosSummary,
-                'subtotal' => $this->roundAmount($subTotal),
-                'total_impuestos_trasladados' => $this->roundAmount($totalIva),
-                'total_cfdi' => $this->roundAmount($total),
-            ],
-        ];
-    }
+        $comprobanteNode->appendChild($conceptosNode);
 
-    private function buildConceptoNode(ConceptoDTO $concepto): DOMElement
-    {
-        $importe = bcmul($concepto->cantidad, $concepto->valorUnitario, self::DECIMAL_PRECISION);
+        // 5. Redondeo final de SubTotal
+        $subTotalRedondeado = bcround($subTotalAcumulado, $this->maxCurrencyDecimals, RoundingMode::HalfAwayFromZero);
+        $comprobanteNode->setAttribute('SubTotal', $subTotalRedondeado);
 
-        $conceptoNode = $this->xml->createElement('cfdi:Concepto');
-        $this->setAttributes($conceptoNode, [
-            'ClaveProdServ' => $concepto->claveProdServ,
-            'Cantidad'      => number_format($concepto->cantidad, 2, '.', ''),
-            'ClaveUnidad'   => $concepto->claveUnidad,
-            'Unidad'        => $concepto->unidad,
-            'Descripcion'   => $concepto->descripcion,
-            'ValorUnitario' => $this->roundAmount($concepto->valorUnitario),
-            'Importe'       => $this->roundAmount($importe),
-            'ObjetoImp'     => $concepto->objetoImp,
-        ]);
+        // 6. Resumen Global de Impuestos en XML
+        $totalImpuestosTrasladadosAcumulado = '0.000000';
 
-        // Impuestos individuales por concepto (Si aplica IVA)
-        if ($concepto->objetoImp === '02' && $concepto->iva > 0) {
-            $impuestosNode = $this->xml->createElement('cfdi:Impuestos');
-            $trasladosNode = $this->xml->createElement('cfdi:Traslados');
-            $trasladoNode  = $this->xml->createElement('cfdi:Traslado');
+        if (!empty($trasladosAgrupados)) {
+            $impuestosGlobalNode = $dom->createElementNS(self::NS_CFDI, 'cfdi:Impuestos');
+            $trasladosGlobalNode = $dom->createElementNS(self::NS_CFDI, 'cfdi:Traslados');
 
-            $importeIva = bcmul($importe, $concepto->iva, self::DECIMAL_PRECISION);
+            foreach ($trasladosAgrupados as $item) {
+                $trasladoGlobalNode = $dom->createElementNS(self::NS_CFDI, 'cfdi:Traslado');
 
-            $this->setAttributes($trasladoNode, [
-                'Base'       => $this->roundAmount($importe),
-                'Impuesto'   => '002',
-                'TipoFactor' => 'Tasa',
-                'TasaOCuota' => $concepto->iva,
-                'Importe'    => $this->roundAmount($importeIva),
-            ]);
+                $baseRedondeada = bcround($item['Base'], $this->maxCurrencyDecimals, RoundingMode::HalfAwayFromZero);
+                $importeRedondeado = bcround($item['Importe'], $this->maxCurrencyDecimals, RoundingMode::HalfAwayFromZero);
 
-            $trasladosNode->appendChild($trasladoNode);
-            $impuestosNode->appendChild($trasladosNode);
-            $conceptoNode->appendChild($impuestosNode);
-        }
+                $trasladoGlobalNode->setAttribute('Base', $baseRedondeada);
+                $trasladoGlobalNode->setAttribute('Impuesto', $item['Impuesto']);
+                $trasladoGlobalNode->setAttribute('TipoFactor', $item['TipoFactor']);
+                $trasladoGlobalNode->setAttribute('TasaOCuota', $item['TasaOCuota']);
+                $trasladoGlobalNode->setAttribute('Importe', $importeRedondeado);
 
-        return $conceptoNode;
-    }
+                $trasladosGlobalNode->appendChild($trasladoGlobalNode);
 
-    private function setAttributes(DOMElement $element, array $attributes): void
-    {
-        foreach ($attributes as $key => $value) {
-            if ($value !== null && $value !== '') {
-                $element->setAttribute($key, (string) $value);
+                $totalImpuestosTrasladadosAcumulado = bcadd($totalImpuestosTrasladadosAcumulado, $importeRedondeado, self::DECIMAL_PRECISION);
             }
-        }
-    }
 
-    private function roundAmount(string $amount): string
-    {
-        return bcround($amount, $this->maxCurrencyDecimals);
+            $totalImpuestosTrasladadosRedondeado = bcround($totalImpuestosTrasladadosAcumulado, $this->maxCurrencyDecimals, RoundingMode::HalfAwayFromZero);
+            $impuestosGlobalNode->setAttribute('TotalImpuestosTrasladados', $totalImpuestosTrasladadosRedondeado);
+            $impuestosGlobalNode->appendChild($trasladosGlobalNode);
+
+            $comprobanteNode->appendChild($impuestosGlobalNode);
+        } else {
+            $totalImpuestosTrasladadosRedondeado = bcround('0', $this->maxCurrencyDecimals, RoundingMode::HalfAwayFromZero);
+        }
+
+        // 7. Total Final
+        $totalFinal = bcadd($subTotalRedondeado, $totalImpuestosTrasladadosRedondeado, $this->maxCurrencyDecimals);
+        $comprobanteNode->setAttribute('Total', $totalFinal);
+
+        // 8. Resumen
+        $summary = [
+            'conceptos' => $conceptosSummary,
+            'subtotal' => $subTotalRedondeado,
+            'total_impuestos_trasladados' => $totalImpuestosTrasladadosRedondeado,
+            'total_cfdi' => $totalFinal,
+        ];
+
+        return new CfdiResultDTO(
+            xml: $dom->saveXML(),
+            summary: $summary
+        );
     }
 }
