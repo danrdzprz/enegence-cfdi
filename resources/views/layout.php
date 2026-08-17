@@ -18,6 +18,25 @@ $baseUrl = '/';
             background-color: var(--bs-body-bg);
             z-index: 1;
         }
+
+        .custom-links > a:hover {
+            background-size: 0 3px, 100% 3px;
+        }
+
+        .custom-links > a {
+            color: rgb(0, 0, 0);
+            text-decoration: none;
+            padding-bottom: 3px;
+            background:
+            linear-gradient(to right, rgb(0 0 0), rgb(2 2 7)), 
+            linear-gradient(to right, rgb(255 223 48), rgb(255 223 48), rgb(255 223 48));
+            background-size: 100% 3px, 0 3px;
+            background-position: 100% 100%, 0 100%;
+            background-repeat: no-repeat;
+            transition: background-size 400ms;
+        }
+
+      
     </style>
 </head>
 <body>

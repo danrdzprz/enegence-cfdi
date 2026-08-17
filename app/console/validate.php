@@ -117,7 +117,7 @@ try {
     echo 'Estado: VÁLIDO' . PHP_EOL;
     echo 'Mensaje: ' . ($result['message'] ?? 'El XML cumple con las especificaciones del SAT.') . PHP_EOL;
 
-    $outputPath = __DIR__ . '/../../app/Xmls/cfdi_test.xml';
+    $outputPath = __DIR__ . '/../../app/Xmls/cfdi.xml';
     saveXmlToFile($result['xml'], $outputPath);
 
     echo 'Archivo generado: ' . $outputPath . PHP_EOL;

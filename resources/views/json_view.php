@@ -7,7 +7,9 @@ $pretty = json_encode($payload ?: ['comprobante' => []], JSON_PRETTY_PRINT | JSO
     <form method="POST" action="javascript:void(0);" id="factura-form">
         <div class="d-flex justify-content-between align-items-center mb-4 sticky py-3 border-bottom">
             <div>
-                <a href="/" class="text-decoration-none text-dark fw-semibold"> Versión HTML </a>
+                <div class="custom-links">
+                    <a href="/" class="text-decoration-none text-dark fw-semibold">Ir a versión HTML </a>
+                </div>
                 <h1 class="h2 text-primary fw-bold mb-0">Generación y validación de CFDI 4.0</h1>
             </div>
 
