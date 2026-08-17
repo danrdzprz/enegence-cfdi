@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.sat.gob.mx/cfd/4 http://www.sat.gob.mx/sitio_internet/cfd/4/cfdv40.xsd" Version="4.0" Serie="KUAF" Folio="7189" Fecha="2026-08-17T16:43:47" FormaPago="99" Moneda="MXN" TipoCambio="1" TipoDeComprobante="I" MetodoPago="PPD" LugarExpedicion="05120" Exportacion="01" Sello="slF/YxvUL3XJyYiL0PnQP0L4YuOedMbMUXf2wIjcXLQDKW7blLsZYVYUUqLq5QxLgfnvJjaXux7YUQHQ2X4sfBysWolRaM6sx+AxBebL9UeWFHvT1LWwablgz4WF+9wFpt9lI0NYt0WJr0ZRivBXGaRjM0NGKcwp/1QZK9mh4z63rXmjTAHK/hKiJa6Eh/meNMQWPOsEsKOtdfNGHrtXqYg1NScJjgh0piM8eBERs1gwEj8Jzs+z8xlPT+4QzPkjpN0sEQ5aBCBRuKetoKNdDXTbArDkRVJpM8ENCNMyXkJ+MDzNJr9phWOZG5xjJ9u2oVWJzzayFGby7sMyxJvTNQ==" NoCertificado="59436864145741483084" Certificado="SbBs/hbmOJdKWdGH0y+yV/PUeM9BJZINdZ3qDIW8q1DnA9VxSxaHA+bugGXv9Tw4p7b8vKKxh7AHD3aYJeEafaO1JBY0KXP6cZDhH6s3j45Q34l0T98x8S/2m0aqwdA9gB8UwpsmkypYstXXcdFvljRZQwZbsPYFpCvFSYZScy7VE44kIVUuszsRvH7j8g7GPR3QVmaBTWgahaEAzV1L0zj/+TJ7CQL/WvoJmaqlkGs3s4nH5WzIut8wAeSyxNHYpfU8WkHl6bDZXvzKebmS0t/zea1zpnzhHHnP9OW4RzpCIKJ3+zUtZtjdhgO107Qsvjc1Vj0DgX3E4Zpdcu7u9idKqK28atiwnEFqXc2ZZmYpjy25Ny87UBhjqRfhzMXa7z2kZhiMXPH2IgeAqYUkTRAsHRgN17UGHJdJ422qE10uuwUOI/jNSFOnhXFS4fN4i1buZXIAF6Wzazp9eqlVvrdFa7YoXxHn0v0rpkTBLpeMXQ+EPUMXNEP/HCbCGhiq3DCKUR5BRLkX5sFzvKjPQszdaUz8v5JfOhuY+xp5HHPWyM5P+yPxY+ZnlN1nJ3LYxUWnSKOhmg5ViaQokyq3OHCV6D/tDgGa8gBWSMgMZX/Zic64guzUwh336kcNzjaZqchs2IbuLBYMMFYAZiYFPkI1VcKxKdZ/Y+R5dif0F7U=" SubTotal="8026.46" Total="9310.69">
+  <cfdi:Emisor Rfc="EKU9003173C9" Nombre="ESCUELA KEMPER URGATE" RegimenFiscal="601"/>
+  <cfdi:Receptor Rfc="CNC140828PQ4" Nombre="CENTRO NACIONAL DE CONTROL DE ENERGIA" DomicilioFiscalReceptor="01010" RegimenFiscalReceptor="603" UsoCFDI="G01"/>
+  <cfdi:Conceptos>
+    <cfdi:Concepto ClaveProdServ="83101800" Cantidad="1" ClaveUnidad="ZZ" Unidad="Mutuamente definido" Descripcion="20250206C010K18-A15030:Excedente de la liquidación de los DFT en el MDA a cargas indirectamente modeladas" ValorUnitario="2296.26" Importe="2296.260000" ObjetoImp="02">
+      <cfdi:Impuestos>
+        <cfdi:Traslados>
+          <cfdi:Traslado Base="2296.260000" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="367.401600"/>
+        </cfdi:Traslados>
+      </cfdi:Impuestos>
+    </cfdi:Concepto>
+    <cfdi:Concepto ClaveProdServ="83101800" Cantidad="1" ClaveUnidad="ZZ" Unidad="Mutuamente definido" Descripcion="20250206C010K18-A19110:Transacciones bilaterales financieras en el MDA al receptor" ValorUnitario="5567.40" Importe="5567.400000" ObjetoImp="02">
+      <cfdi:Impuestos>
+        <cfdi:Traslados>
+          <cfdi:Traslado Base="5567.400000" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="890.784000"/>
+        </cfdi:Traslados>
+      </cfdi:Impuestos>
+    </cfdi:Concepto>
+    <cfdi:Concepto ClaveProdServ="83101800" Cantidad="1" ClaveUnidad="ZZ" Unidad="Mutuamente definido" Descripcion="20250206C010K18-B25180:Reembolso del exceso de cobro por congestión colectado en el MTR" ValorUnitario="162.80" Importe="162.800000" ObjetoImp="02">
+      <cfdi:Impuestos>
+        <cfdi:Traslados>
+          <cfdi:Traslado Base="162.800000" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="26.048000"/>
+        </cfdi:Traslados>
+      </cfdi:Impuestos>
+    </cfdi:Concepto>
+  </cfdi:Conceptos>
+  <cfdi:Impuestos TotalImpuestosTrasladados="1284.23">
+    <cfdi:Traslados>
+      <cfdi:Traslado Base="8026.46" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="1284.23"/>
+    </cfdi:Traslados>
+  </cfdi:Impuestos>
+</cfdi:Comprobante>

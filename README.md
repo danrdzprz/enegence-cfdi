@@ -47,7 +47,7 @@ $ ./vendor/bin/phpcs
 * Clonar repositorio
 * Dentro de la carpeta raíz ejecutar => composer install
 * Dentro de la carpeta app/console, ejecutar => php validate.php
-* Genera el XML en el directorio app/Xmls
+* Genera el XML en el directorio result
 
 ## URL de temporal del proyecto
 https://cfdi.devone.dpdns.org
